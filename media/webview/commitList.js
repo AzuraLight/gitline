@@ -5,7 +5,7 @@
 
   // Lane width, node size and the cut come from laneLayout.fitLanes per render (1.11.0); these are
   // the values before any commit is laid out.
-  var METRICS = { rowH: 30, laneW: 14, nodeR: 5, sidePad: 10, edgeLane: -1, columns: 1 };
+  var METRICS = { rowH: 26, laneW: 14, nodeR: 5, sidePad: 10, edgeLane: -1, columns: 1 };
   var BUFFER = 8;        // rows rendered beyond the viewport on each side
 
   GV.createCommitList = function (app, detailPane, menus) {
@@ -461,6 +461,9 @@
       if (canvas && typeof ResizeObserver !== "undefined") {
         var refitPending = false;
         resizeObserver = new ResizeObserver(function () {
+          // Hidden while it was not laid out: clientWidth is 0, and fitting lanes to 0 would cut
+          // every lane. Wait for the pane to have a size again.
+          if (!canvas.clientWidth) return;
           // A wider or narrower list changes how the graph fits: lay it out again when it does —
           // at most once a frame while a splitter is dragged.
           var f = GV.laneLayout.fitLanes(layout.totalLanes, canvas.clientWidth);

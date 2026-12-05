@@ -156,7 +156,7 @@ describe("layoutMath.effectiveCollapsed — bottom mode boundaries", () => {
 
   it("constants", () => {
     assert.strictEqual(AUTO_H, 300);
-    assert.strictEqual(BOTH_FIT_H, 278);
+    assert.strictEqual(BOTH_FIT_H, 250); // 120 + 120 + one splitter: hidden panes take no room
     assert.ok(BOTH_FIT_H < AUTO_H);
   });
 

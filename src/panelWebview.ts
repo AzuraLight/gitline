@@ -45,6 +45,7 @@ import { getCommitGraphWebviewUi, getWebviewHtmlLang } from "./nls";
 import { shouldSuggest, writeCommitGraph, type HintStore } from "./commitGraphHint";
 import { handleWorkMessage, WORK_WRITE_MESSAGES, type WorkMessage } from "./workTreePanel";
 import { readConflictedFiles, readPausedKind, readPausedOp, runPausedStep, type PausedKind, type PausedStep } from "./pausedOp";
+import { openRemoteInBrowser } from "./remoteBrowser";
 import {
   isRebaseInProgress,
   readRebaseCommits,
@@ -1189,6 +1190,17 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
           }
           if (msg?.type === "focusScm") {
             void vscode.commands.executeCommand("workbench.view.scm");
+            return;
+          }
+          if (msg?.type === "openInBrowser") {
+            // Read-only: the commit / branch belongs to the graph on screen.
+            const root = shownRoot ?? (await getActiveRepoRoot());
+            if (!root) return;
+            if (msg.kind === "commit" && typeof msg.hash === "string") {
+              void openRemoteInBrowser(root, { kind: "commit", hash: msg.hash });
+            } else if (msg.kind === "branch" && typeof msg.branch === "string") {
+              void openRemoteInBrowser(root, { kind: "branch", branch: msg.branch });
+            }
             return;
           }
           if (

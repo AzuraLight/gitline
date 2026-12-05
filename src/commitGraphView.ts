@@ -30,7 +30,7 @@ const ICONS = {
   pull: svg('<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/>'),
   push: svg('<path d="M8 13.5v-8M4.5 9 8 5.5 11.5 9M3 2.5h10"/>'),
   fetch: svg('<path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/>'),
-  chevron: svg('<path d="M6 4l4 4-4 4"/>'),
+  settings: svg('<path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.4" fill="currentColor"/><circle cx="11" cy="8" r="1.4" fill="currentColor"/><circle cx="7" cy="12" r="1.4" fill="currentColor"/>'),
 };
 
 /** Stylesheets in cascade order — same order as the sections of the former single graph.css. */
@@ -99,11 +99,6 @@ export function buildCommitGraphShellHtml(
     `script-src 'nonce-${nonce}'`,
   ].join("; ");
   const uiJson = safeJsonForScript(ui);
-  /** The collapse / expand button at the start of a pane head (layout.js wires it up). */
-  const paneToggle = (pane: string, label: string): string => {
-    const title = escapeHtml(ui.togglePaneTitle.replace("{0}", label));
-    return `<button type="button" class="gv-pane-toggle" data-pane-toggle="${pane}" aria-expanded="true" title="${title}" aria-label="${title}">${ICONS.chevron}</button>`;
-  };
   const scriptTags = WEBVIEW_MODULES.map((name) => {
     const src = webview.asWebviewUri(vscode.Uri.joinPath(extensionUri, "media", "webview", name));
     return `<script nonce="${nonce}" src="${src}"></script>`;
@@ -154,6 +149,10 @@ export function buildCommitGraphShellHtml(
         <span id="path-filter-label" class="gv-path-filter__label"></span>
         <button type="button" id="btn-clear-path" class="gv-path-filter__clear" title="${escapeHtml(ui.clearFilterTitle)}" aria-label="${escapeHtml(ui.clearFilterTitle)}">✕</button>
       </div>
+      <div class="gv-layout">
+        <button type="button" id="btn-layout" class="gv-sync__btn gv-layout__btn" aria-haspopup="menu" aria-expanded="false" title="${escapeHtml(ui.layoutMenuTitle)}" aria-label="${escapeHtml(ui.layoutMenuAria)}">${ICONS.settings}</button>
+        <div id="layout-menu" class="gv-repo-menu gv-layout__menu" role="menu" aria-label="${escapeHtml(ui.layoutMenuAria)}" hidden></div>
+      </div>
     </div>
     <div id="rev-notice" class="gv-rev-notice" hidden role="status" aria-live="polite">
       <span class="gv-rev-notice__icon" aria-hidden="true">⚠</span>
@@ -174,10 +173,6 @@ export function buildCommitGraphShellHtml(
   </header>
   <main class="gv-panel-main gv-workspace-root">
     <aside id="branch-bar" class="gv-ref-sidebar gv-collapsible" data-pane="sidebar" hidden aria-label="${escapeHtml(ui.branchBarAria)}">
-      <div class="gv-ref-sidebar__head gv-collapsible__head">
-        ${paneToggle("sidebar", ui.branchBarTitle)}
-        <span class="gv-ref-sidebar__title gv-collapsible__title">${escapeHtml(ui.branchBarTitle)}</span>
-      </div>
       <div class="gv-ref-filter gv-collapsible__body">
         <input id="branch-filter" type="search" class="gv-ref-filter__input" placeholder="${escapeHtml(ui.branchFilterPlaceholder)}" aria-label="${escapeHtml(ui.branchFilterPlaceholder)}" autocomplete="off" spellcheck="false" />
       </div>
@@ -194,10 +189,6 @@ export function buildCommitGraphShellHtml(
       </div>
       <div id="graph-workspace" class="gv-graph-workspace gv-workspace-three">
         <div class="gv-pane gv-pane-log gv-collapsible" data-pane="log" role="region" aria-label="${escapeHtml(ui.paneLogAria)}">
-          <div class="gv-pane-head gv-pane-head--log gv-collapsible__head">
-            ${paneToggle("log", ui.paneLogAria)}
-            <span class="gv-pane-head__label gv-collapsible__title">${escapeHtml(ui.paneLogAria)}</span>
-          </div>
           <div class="gv-unified-wrap gv-collapsible__body">
             <div class="gv-unified-head" tabindex="0" role="button" aria-haspopup="menu" aria-label="${escapeHtml(ui.columnMenuHint)}" title="${escapeHtml(ui.columnMenuHint)}">
               <span class="gv-unified-head-graph">${escapeHtml(ui.columnGraph)}</span>
@@ -211,10 +202,6 @@ export function buildCommitGraphShellHtml(
         </div>
         <div id="split-preview" class="gv-splitter" role="separator" aria-orientation="vertical" tabindex="0" aria-label="${escapeHtml(ui.resizePreviewAria)}" title="${escapeHtml(ui.resizeHint)}"></div>
         <div class="gv-pane gv-pane-preview gv-collapsible" data-pane="preview" role="region" aria-label="${escapeHtml(ui.panePreviewTitle)}">
-          <div class="gv-pane-head gv-pane-head--preview gv-collapsible__head">
-            ${paneToggle("preview", ui.panePreviewTitle)}
-            <span class="gv-pane-head__label gv-collapsible__title">${escapeHtml(ui.panePreviewTitle)}</span>
-          </div>
           <section id="commit-detail" class="gv-detail gv-detail--empty gv-collapsible__body" aria-live="polite">
             <p class="gv-detail-hint">${escapeHtml(ui.detailHint)}</p>
           </section>

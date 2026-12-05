@@ -119,7 +119,16 @@
     function folder(title, extraClass, open, entries, buttonClass, current) {
       var det = u.el("details", "gv-ref-folder" + (extraClass ? " " + extraClass : ""));
       det.open = open;
-      det.appendChild(u.el("summary", "gv-ref-folder__summary", title));
+      var summary = u.el("summary", "gv-ref-folder__summary");
+      summary.setAttribute("data-folder-title", title);
+      summary.setAttribute("aria-expanded", open ? "true" : "false");
+      summary.appendChild(u.el("span", "gv-ref-folder__chevron"));
+      summary.appendChild(u.el("span", "gv-ref-folder__title", title));
+      summary.appendChild(u.el("span", "gv-ref-folder__count", String(entries.length)));
+      det.appendChild(summary);
+      det.addEventListener("toggle", function () {
+        summary.setAttribute("aria-expanded", det.open ? "true" : "false");
+      });
       var ul = u.el("ul", "gv-ref-folder__list");
       entries.forEach(function (e) {
         var li = u.el("li", "gv-ref-item");
@@ -148,7 +157,7 @@
       var open = {};
       Array.prototype.forEach.call(rootEl.querySelectorAll("details.gv-ref-folder"), function (d) {
         var s = d.querySelector("summary");
-        if (s) open[s.textContent] = d.open;
+        if (s) open[s.getAttribute("data-folder-title") || s.textContent] = d.open;
       });
       var a = document.activeElement;
       var focus = a && rootEl.contains(a) && a.hasAttribute("data-rev")
@@ -160,7 +169,7 @@
     function restore(snap) {
       Array.prototype.forEach.call(rootEl.querySelectorAll("details.gv-ref-folder"), function (d) {
         var s = d.querySelector("summary");
-        var title = s ? s.textContent : "";
+        var title = s ? s.getAttribute("data-folder-title") || s.textContent : "";
         if (Object.prototype.hasOwnProperty.call(snap.open, title)) d.open = snap.open[title];
         // A selected branch inside a collapsed remote folder would be invisible.
         if (d.querySelector(".gv-ref-item__btn--selected")) d.open = true;
@@ -211,7 +220,7 @@
 
     function folderTitle(d) {
       var s = d.querySelector("summary");
-      return s ? s.textContent : "";
+      return s ? s.getAttribute("data-folder-title") || s.textContent : "";
     }
 
     function applyFilter() {

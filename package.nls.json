@@ -35,6 +35,9 @@
   "config.graph.detailsLocation.bottom": "Always below the graph.",
   "config.graph.highlightCurrentBranch": "Tint the commits of the current branch (reachable from `HEAD`) when the graph also shows other branches, e.g. in the All branches view.",
   "config.performance.suggestCommitGraph": "When the history of a large repository loads slowly because it has no commit-graph file, offer to build one (`git commit-graph write --reachable`). Gitline never builds it without asking.",
+  "config.remote.hostProviders": "Map a custom host name to its provider when the host name does not say: `{ \"git.example.com\": \"gitlab\" }`. Providers: `github`, `gitlab`, `bitbucket`, `azure`, `gitea`, `generic`.",
+  "config.remote.commitUrlTemplates": "Custom commit URL template for a host, e.g. `{ \"git.example.com\": \"{base}/commit/{commit}\" }`. Placeholders: `{base}`, `{host}`, `{path}`, `{commit}`.",
+  "config.remote.branchUrlTemplates": "Custom branch URL template for a host, e.g. `{ \"git.example.com\": \"{base}/tree/{branch}\" }`. Placeholders: `{base}`, `{host}`, `{path}`, `{branch}`.",
   "config.graph.messageAlignment": "Where each commit's message starts.",
   "config.graph.messageAlignment.lane": "Right after the lanes of its own row, close to its node.",
   "config.graph.messageAlignment.column": "In one column, after the widest point of the graph."

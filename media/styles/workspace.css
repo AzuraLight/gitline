@@ -87,33 +87,6 @@
   background: var(--gv-surface-0);
 }
 
-.gv-shell .gv-pane-head {
-  flex-shrink: 0;
-  padding: var(--gv-space-2) var(--gv-space-3);
-  border-bottom: 1px solid var(--gv-line);
-  background: color-mix(
-    in srgb,
-    var(--vscode-sideBarSectionHeader-background, var(--vscode-sideBar-background)) 55%,
-    var(--gv-surface-0)
-  );
-}
-
-.gv-shell .gv-pane-head__label {
-  font-size: 0.66em;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.11em;
-  color: var(--gv-muted);
-}
-
-.gv-shell .gv-pane-head--log {
-  border-left: 3px solid color-mix(in srgb, var(--vscode-terminal-ansiGreen, var(--vscode-charts-green)) 72%, transparent);
-}
-
-.gv-shell .gv-pane-head--preview {
-  border-left: 3px solid color-mix(in srgb, var(--vscode-terminal-ansiBlue, var(--vscode-charts-blue)) 68%, transparent);
-}
-
 .gv-shell .gv-pane-log {
   flex: 1.4;
   min-width: 140px;

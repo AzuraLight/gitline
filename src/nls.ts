@@ -29,7 +29,8 @@ export type CommitGraphWebviewUi = {
   resizeSidebarAria: string;
   resizePreviewAria: string;
   resizeHint: string;
-  togglePaneTitle: string;
+  layoutMenuTitle: string;
+  layoutMenuAria: string;
   moreRefsLabel: string;
   commitListAria: string;
   repoMenuWorkspace: string;
@@ -65,6 +66,8 @@ export type CommitGraphWebviewUi = {
   comparingLabel: string;
   exitCompareTitle: string;
   ctxRebaseFromHere: string;
+  ctxOpenCommitInBrowser: string;
+  ctxOpenBranchInBrowser: string;
   rebaseTitle: string;
   rebaseApply: string;
   rebaseCancel: string;
@@ -150,8 +153,9 @@ export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
     branchFilterNoMatch: vscode.l10n.t("No branch matches “{0}”"),
     resizeSidebarAria: vscode.l10n.t("Resize the branch list"),
     resizePreviewAria: vscode.l10n.t("Resize the preview"),
-    resizeHint: vscode.l10n.t("Drag or use ←/→ to resize · double-click to reset · Enter to collapse"),
-    togglePaneTitle: vscode.l10n.t("Collapse or expand: {0}"),
+    resizeHint: vscode.l10n.t("Drag or use ←/→ to resize · double-click to reset · Enter to hide"),
+    layoutMenuTitle: vscode.l10n.t("Layout"),
+    layoutMenuAria: vscode.l10n.t("Show or hide panes"),
     moreRefsLabel: vscode.l10n.t("+{0}"),
     repoMenuWorkspace: vscode.l10n.t("Workspace"),
     repoMenuRecent: vscode.l10n.t("Recent"),
@@ -189,6 +193,8 @@ export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
     comparingLabel: vscode.l10n.t("Comparing"),
     exitCompareTitle: vscode.l10n.t("Exit compare view"),
     ctxRebaseFromHere: vscode.l10n.t("Interactive rebase from here…"),
+    ctxOpenCommitInBrowser: vscode.l10n.t("Open commit in browser"),
+    ctxOpenBranchInBrowser: vscode.l10n.t("Open branch in browser"),
     rebaseTitle: vscode.l10n.t("Interactive rebase"),
     rebaseApply: vscode.l10n.t("Apply"),
     rebaseCancel: vscode.l10n.t("Cancel"),

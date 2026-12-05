@@ -4,6 +4,10 @@
   position: fixed;
   z-index: 1000;
   min-width: 220px;
+  max-height: calc(100vh - 8px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 4px;
   border-radius: var(--gv-r-md);
   background: var(--vscode-menu-background, var(--gv-surface-1));

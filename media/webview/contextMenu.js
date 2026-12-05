@@ -28,11 +28,45 @@
     return btn;
   }
 
-  function clampToViewport() {
-    var rect = ctxEl.getBoundingClientRect();
+  /**
+   * Keeps the menu inside the viewport. A menu that is taller than the panel opens upwards when
+   * there is more room above, and scrolls when it does not fit on either side (issue #7).
+   */
+  function position(x, y) {
+    var margin = 4;
     var vw = window.innerWidth, vh = window.innerHeight;
-    if (rect.right > vw) ctxEl.style.left = Math.max(4, vw - rect.width - 4) + "px";
-    if (rect.bottom > vh) ctxEl.style.top = Math.max(4, vh - rect.height - 4) + "px";
+    ctxEl.style.maxHeight = "";
+    ctxEl.style.overflowY = "";
+    ctxEl.style.left = x + "px";
+    ctxEl.style.top = y + "px";
+    var rect = ctxEl.getBoundingClientRect();
+
+    if (rect.right > vw - margin) {
+      ctxEl.style.left = Math.max(margin, Math.min(x, vw - rect.width - margin)) + "px";
+      rect = ctxEl.getBoundingClientRect();
+    }
+
+    var spaceBelow = vh - y - margin;
+    var spaceAbove = y - margin;
+    var top;
+    if (rect.height <= spaceBelow) {
+      top = y;
+    } else if (rect.height <= spaceAbove) {
+      top = y - rect.height;
+    } else {
+      // Taller than either side: use the whole panel and let the menu scroll.
+      top = spaceAbove > spaceBelow ? margin : vh - rect.height - margin;
+      if (top < margin) top = margin;
+      ctxEl.style.maxHeight = Math.max(80, vh - margin * 2) + "px";
+      ctxEl.style.overflowY = "auto";
+    }
+    ctxEl.style.top = top + "px";
+
+    // After capping the height, make sure the bottom edge is still on screen.
+    rect = ctxEl.getBoundingClientRect();
+    if (rect.bottom > vh - margin) {
+      ctxEl.style.top = Math.max(margin, vh - margin - rect.height) + "px";
+    }
   }
 
   function show(x, y, items) {
@@ -40,9 +74,7 @@
     ctxEl.textContent = "";
     items.forEach(function (it) { ctxEl.appendChild(buildItem(it)); });
     ctxEl.hidden = false;
-    ctxEl.style.left = x + "px";
-    ctxEl.style.top = y + "px";
-    clampToViewport();
+    position(x, y);
   }
 
   document.addEventListener("click", function (e) {

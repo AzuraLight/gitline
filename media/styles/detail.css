@@ -24,16 +24,16 @@
 }
 
 .gv-shell .gv-detail-head2 {
-  padding: var(--gv-space-3) var(--gv-space-3) var(--gv-space-2);
+  padding: 8px 10px 6px;
   border-bottom: 1px solid var(--gv-line);
   background: color-mix(in srgb, var(--gv-surface-1) 50%, var(--gv-surface-0));
 }
 
 .gv-shell .gv-detail-subject2 {
-  font-size: 0.98em;
+  font-size: 0.96em;
   font-weight: 600;
-  line-height: 1.4;
-  margin-bottom: 6px;
+  line-height: 1.35;
+  margin-bottom: 4px;
   word-break: break-word;
 }
 
@@ -51,12 +51,12 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--gv-space-2);
-  padding: var(--gv-space-2) var(--gv-space-3);
+  padding: 5px 10px;
   border-bottom: 1px solid var(--gv-line);
 }
 
 .gv-shell .gv-detail-files-label {
-  font-size: 0.7em;
+  font-size: 0.68em;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -64,9 +64,9 @@
 }
 
 .gv-shell .gv-detail-patch-btn {
-  font-size: 0.74em;
+  font-size: 0.72em;
   font-weight: 600;
-  padding: 3px 10px;
+  padding: 2px 8px;
   border-radius: var(--gv-r-sm);
   border: 1px solid var(--gv-line);
   background: transparent;
@@ -90,16 +90,16 @@
 
 .gv-shell .gv-detail-files-loading,
 .gv-shell .gv-detail-files-empty {
-  padding: var(--gv-space-3);
-  font-size: 0.85em;
+  padding: 8px 10px;
+  font-size: 0.84em;
   color: var(--gv-muted);
 }
 
 .gv-shell .gv-file-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 12px 4px 8px;
+  gap: 6px;
+  padding: 3px 10px 3px 7px;
   cursor: pointer;
   border-bottom: 1px solid color-mix(in srgb, var(--gv-line) 55%, transparent);
   transition: background 0.08s ease;
@@ -111,13 +111,13 @@
 
 .gv-shell .gv-file-badge {
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--gv-font-mono);
-  font-size: 0.7em;
+  font-size: 0.66em;
   font-weight: 800;
   border-radius: var(--gv-r-sm);
   background: var(--gv-surface-1);
@@ -171,13 +171,13 @@
 }
 
 .gv-shell .gv-pane-preview .gv-detail.gv-detail--empty {
-  padding: var(--gv-space-3);
+  padding: 10px;
   display: block;
 }
 
 .gv-shell .gv-detail--empty .gv-detail-hint {
-  line-height: 1.55;
-  font-size: 0.88em;
+  line-height: 1.45;
+  font-size: 0.86em;
   color: var(--gv-muted);
 }
 
@@ -186,14 +186,14 @@
   flex-wrap: wrap;
   gap: var(--gv-space-2) var(--gv-space-3);
   align-items: baseline;
-  margin-bottom: var(--gv-space-2);
+  margin-bottom: 6px;
 }
 
 .gv-shell .gv-detail-subject {
-  font-size: 0.98em;
+  font-size: 0.96em;
   font-weight: 600;
-  line-height: 1.45;
-  margin-bottom: var(--gv-space-3);
+  line-height: 1.35;
+  margin-bottom: 8px;
 }
 
 .gv-shell .gv-detail[hidden] {
@@ -205,13 +205,13 @@
 .gv-shell .gv-detail-files-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .gv-shell .gv-file-view-btn {
   display: inline-flex;
   align-items: center;
-  padding: 3px 6px;
+  padding: 2px 5px;
   line-height: 1;
 }
 
@@ -223,10 +223,10 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 12px 3px 8px;
+  padding: 2px 10px 2px 7px;
   cursor: pointer;
   user-select: none;
-  font-size: 0.85em;
+  font-size: 0.84em;
   border-bottom: 1px solid color-mix(in srgb, var(--gv-line) 55%, transparent);
 }
 
@@ -286,18 +286,18 @@
 }
 
 .gv-shell .gv-work-commit {
-  padding: 8px 12px 10px;
+  padding: 6px 10px 8px;
   border-bottom: 1px solid var(--gv-line);
 }
 
 .gv-shell .gv-work-message {
   width: 100%;
   box-sizing: border-box;
-  min-height: 3.6em;
+  min-height: 3em;
   resize: vertical;
-  padding: 5px 7px;
+  padding: 4px 6px;
   font: inherit;
-  font-size: 0.92em;
+  font-size: 0.9em;
   color: var(--vscode-input-foreground);
   background: var(--vscode-input-background);
   border: 1px solid var(--vscode-input-border, transparent);
@@ -314,7 +314,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 6px;
+  margin-top: 4px;
   flex-wrap: wrap;
 }
 
@@ -350,7 +350,7 @@
 }
 
 .gv-shell .gv-work-note {
-  margin: 4px 12px;
+  margin: 3px 10px;
   font-size: 0.84em;
   color: var(--gv-muted);
 }
@@ -378,15 +378,15 @@
 }
 
 .gv-shell .gv-work-act {
-  width: 22px;
-  height: 20px;
+  width: 20px;
+  height: 18px;
   padding: 0;
   border: none;
   border-radius: 3px;
   background: transparent;
   color: var(--vscode-foreground);
   font: inherit;
-  font-size: 1.05em;
+  font-size: 1em;
   line-height: 1;
   cursor: pointer;
 }

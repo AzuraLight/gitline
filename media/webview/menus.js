@@ -53,6 +53,8 @@
     function forCommit(c, x, y) {
       var h = c.hash;
       var items = [
+        { label: UI.ctxOpenCommitInBrowser || "Open commit in browser", run: function () { post("openInBrowser", { kind: "commit", hash: h }); } },
+        "-",
         { label: "Checkout (detached)", run: commitAction("checkout-detached", h) },
         { label: "Create branch here…", run: function () { post("createBranchAt", { hash: h }); } },
         { label: "Create tag here…", run: function () { post("createTagAt", { hash: h }); } },
@@ -80,6 +82,8 @@
     function forLocalBranch(name, isCurrent, x, y) {
       var items = isCurrent ? [] : [{ label: "Checkout", run: branchAction("branch-checkout", name) }];
       show(x, y, items.concat([
+        { label: UI.ctxOpenBranchInBrowser || "Open branch in browser", run: function () { post("openInBrowser", { kind: "branch", branch: name }); } },
+        "-",
         { label: "Merge into current", run: branchAction("branch-merge-into-current", name) },
         { label: "Rebase current onto", run: branchAction("branch-rebase-current-onto", name) },
         "-",
@@ -97,6 +101,8 @@
 
     function forRemoteBranch(name, x, y) {
       show(x, y, [
+        { label: UI.ctxOpenBranchInBrowser || "Open branch in browser", run: function () { post("openInBrowser", { kind: "branch", branch: name }); } },
+        "-",
         { label: "Create local branch tracking this", run: branchAction("branch-checkout-remote", name) },
         { label: "Fetch", run: branchAction("branch-fetch", name) },
         { label: "Merge into current", run: branchAction("branch-merge-into-current", name) },

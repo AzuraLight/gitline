@@ -9,7 +9,6 @@
   var PREVIEW_H = { min: 120 }; // details below the graph (gitline.graph.detailsLocation)
   var LOG_MIN_H = 120;          // the graph keeps at least this much height above them
   var LOG_MIN = 200;          // the graph keeps at least this much while the preview grows
-  var COLLAPSED_W = 28;       // a collapsed pane is a strip with its toggle and a vertical title
   var SNAP = 60;              // dragging this far below a minimum collapses the pane
   var STEP = 16, BIG_STEP = 64;
   var MAX_SAVED_W = 4000;     // a saved width beyond any real screen is junk
@@ -50,11 +49,12 @@
 
   /** Below these panel widths a pane folds away by itself (VS Code does the same with its views). */
   var AUTO = { preview: 640, sidebar: 420 };
-  /** Graph (240) + preview (160) + two folded strips + splitters: below this only one of them fits. */
-  var BOTH_FIT = 240 + 160 + 2 * 28 + 10;
+  /** Graph (240) + preview (160) + the splitter: below this only one of them fits. A hidden pane
+   *  leaves the layout entirely, so no folded strips take room here. */
+  var BOTH_FIT = 240 + 160 + 10;
   /** Details below the graph: they fold below this panel height, and both fit from BOTH_FIT_H. */
   var AUTO_H = 300;
-  var BOTH_FIT_H = 120 + 120 + 28 + 10;
+  var BOTH_FIT_H = 120 + 120 + 10;
 
   /**
    * What is actually shown: the saved choice, plus panes folded because the panel is too narrow —
@@ -77,6 +77,12 @@
     }
     if (width > 0 && width < AUTO.sidebar && !o.sidebar) next.sidebar = true;
     if (size > 0 && o.preview && !next.preview && size < both) next.log = true;
+    // Asking for the graph by hand beats the width: where the two no longer fit together, the
+    // preview steps aside instead of the graph staying hidden.
+    if (o.log) {
+      next.log = false;
+      if (size > 0 && size < both) next.preview = true;
+    }
     return next;
   }
 
@@ -101,7 +107,7 @@
     var splitPreview = $("split-preview");
     var L = normalize(S.layout);
     S.layout = L;
-    var opened = { sidebar: false, preview: false }; // folded by width, then opened by the user (this session)
+    var opened = { sidebar: false, log: false, preview: false }; // folded by size, then opened by the user (this session)
     var shown = L.collapsed;                           // what is on screen; see effectiveCollapsed
     var bottom = false;                                // details below the graph (detailsLocation)
 
@@ -150,31 +156,33 @@
       if (workspace) workspace.classList.toggle("gv-details-bottom", bottom);
       if (splitPreview) splitPreview.setAttribute("aria-orientation", bottom ? "horizontal" : "vertical");
       // Big enough again: forget the hand-opened overrides, the panel no longer folds them.
-      if (bottom ? height >= AUTO_H : width >= AUTO.preview) opened.preview = false;
+      if (bottom ? height >= AUTO_H : width >= AUTO.preview) {
+        opened.preview = false;
+        opened.log = false;
+      }
       if (width >= AUTO.sidebar) opened.sidebar = false;
       shown = effectiveCollapsed(L.collapsed, width, opened, workspaceH() || height, bottom);
       if (root) {
         root.style.setProperty("--gv-sidebar-w", clamp(L.sidebarW, SIDEBAR.min, sidebarMax()) + "px");
         root.style.setProperty("--gv-preview-w", L.previewW ? clamp(L.previewW, PREVIEW.min, previewMax()) + "px" : "40%");
         root.style.setProperty("--gv-preview-h", L.previewH ? clamp(L.previewH, PREVIEW_H.min, previewMaxH()) + "px" : "40%");
-        root.style.setProperty("--gv-collapsed-w", COLLAPSED_W + "px");
       }
       Object.keys(panes).forEach(function (name) {
         var el = panes[name];
         if (!el) return;
-        var shut = shown[name];
-        el.classList.toggle("gv-collapsed", shut);
-        var btn = el.querySelector("[data-pane-toggle]");
-        if (btn) btn.setAttribute("aria-expanded", shut ? "false" : "true");
+        el.classList.toggle("gv-collapsed", !!shown[name]);
       });
-      // A splitter next to a collapsed pane still works: dragging it out reopens the pane (as in
-      // VS Code). Only the preview splitter with the graph collapsed has nothing to do.
+      // A hidden pane takes its splitter with it: the remaining pane uses the whole area.
+      if (splitSidebar) splitSidebar.hidden = !!shown.sidebar;
+      if (splitPreview) splitPreview.hidden = !!shown.log || !!shown.preview;
+      // With the pane hidden the splitter is gone too, so the Layout menu is how a pane comes back.
       // Report what is on screen (clamped to the space available), not the raw saved number.
-      setSeparator(splitSidebar, shown.sidebar ? COLLAPSED_W : clamp(L.sidebarW, SIDEBAR.min, sidebarMax()),
+      setSeparator(splitSidebar, clamp(L.sidebarW, SIDEBAR.min, sidebarMax()),
         SIDEBAR.min, sidebarMax(), true);
-      setSeparator(splitPreview, shown.preview ? COLLAPSED_W : previewSize(),
+      setSeparator(splitPreview, previewSize(),
         bottom ? PREVIEW_H.min : PREVIEW.min, bottom ? previewMaxH() : previewMax(),
         !shown.log);
+      updateLayoutChecks();
     }
 
     function save() {
@@ -182,18 +190,18 @@
       app.saveState();
     }
 
-    /** Opens or shuts a pane as the user sees it. A pane folded by width is opened for the session
-     *  (the saved choice stays); otherwise the saved choice flips. */
+    /** Opens or shuts a pane. A pane the size folded away is not in the saved choice, so opening it
+     *  is a session override (`opened`); otherwise the saved choice flips. The graph and the
+     *  preview share one area: opening one gives up the partner's override, so the size can fold
+     *  it away where the two no longer fit. */
     function setShown(pane, open) {
-      if (open && shown[pane] && !L.collapsed[pane] && (pane === "sidebar" || pane === "preview")) {
-        opened[pane] = true;
-      } else if (!open && !shown[pane] && opened[pane]) {
-        opened[pane] = false;
-      } else if (open === !!L.collapsed[pane]) {
+      var partner = pane === "log" ? "preview" : pane === "preview" ? "log" : null;
+      opened[pane] = open;
+      if (open) {
+        if (L.collapsed[pane]) L.collapsed = toggleCollapsed(L.collapsed, pane);
+        if (partner) opened[partner] = false;
+      } else if (!L.collapsed[pane]) {
         L.collapsed = toggleCollapsed(L.collapsed, pane);
-        if (open && (pane === "sidebar" || pane === "preview")) opened[pane] = true;
-        // Shutting the graph while the preview is folded by width: the preview takes its place.
-        if (!open && pane === "log") opened.preview = true;
       }
     }
 
@@ -207,22 +215,23 @@
 
     /** which: "sidebar" grows to the right, "preview" grows to the left. */
     function resizeBy(which, startW, dx) {
+      // Dragging far past the minimum snaps the pane shut, as a hidden pane has no divider left.
       if (which === "sidebar") {
+        if (shown.sidebar) return;
         var sw = startW + dx;
         if (sw < SIDEBAR.min - SNAP) {
-          if (!shown.sidebar) setShown("sidebar", false);
+          setShown("sidebar", false);
           return;
         }
-        if (shown.sidebar) setShown("sidebar", true);
         L.sidebarW = clamp(sw, SIDEBAR.min, sidebarMax());
       } else {
+        if (shown.preview) return;
         var pw = startW - dx;
         var min = bottom ? PREVIEW_H.min : PREVIEW.min;
         if (pw < min - SNAP) {
-          if (!shown.preview) setShown("preview", false);
+          setShown("preview", false);
           return;
         }
-        if (shown.preview) setShown("preview", true);
         if (bottom) L.previewH = clamp(pw, PREVIEW_H.min, previewMaxH());
         else L.previewW = clamp(pw, PREVIEW.min, previewMax());
       }
@@ -237,8 +246,8 @@
         // Details below the graph: the splitter moves up and down instead.
         var vertical = which === "preview" && bottom;
         var startX = vertical ? ev.clientY : ev.clientX;
-        var startW = which === "sidebar" ? (shown.sidebar ? COLLAPSED_W : L.sidebarW) : (bottom ? currentPreviewH() : currentPreviewW());
-        if (which === "preview" && shown.preview) startW = COLLAPSED_W;
+        // A hidden pane takes its splitter with it, so a drag always starts from the real size.
+        var startW = which === "sidebar" ? L.sidebarW : (bottom ? currentPreviewH() : currentPreviewW());
         el.setPointerCapture(ev.pointerId);
         el.classList.add("gv-splitter--dragging");
         document.body.classList.add(vertical ? "gv-resizing-rows" : "gv-resizing");
@@ -297,20 +306,83 @@
 
     wireSplitter(splitSidebar, "sidebar");
     wireSplitter(splitPreview, "preview");
-    Array.prototype.forEach.call(document.querySelectorAll("[data-pane-toggle]"), function (btn) {
-      btn.addEventListener("click", function (ev) {
+
+    // ---- Layout menu: a top-right dropdown with one checkbox per pane -------------------------
+
+    var menu = $("layout-menu");
+    var menuBtn = $("btn-layout");
+    var checks = {};
+    var items = [
+      { pane: "sidebar", label: function () { return app.UI.branchBarTitle || "Branches"; } },
+      { pane: "log", label: function () { return app.UI.paneLogAria || "Graph and commit list"; } },
+      { pane: "preview", label: function () { return app.UI.panePreviewTitle || "Preview"; } },
+    ];
+
+    function updateLayoutChecks() {
+      items.forEach(function (it) {
+        var input = checks[it.pane];
+        if (!input) return;
+        var on = !shown[it.pane];
+        input.checked = on;
+        input.setAttribute("aria-checked", on ? "true" : "false");
+      });
+    }
+
+    function closeLayoutMenu() {
+      if (!menu) return;
+      menu.hidden = true;
+      if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function openLayoutMenu() {
+      if (!menu) return;
+      menu.hidden = false;
+      if (menuBtn) menuBtn.setAttribute("aria-expanded", "true");
+      updateLayoutChecks();
+      var first = menu.querySelector("input");
+      if (first) first.focus();
+    }
+
+    if (menu) {
+      menu.textContent = "";
+      items.forEach(function (it) {
+        var row = document.createElement("label");
+        row.className = "gv-repo-menu__item gv-layout__item";
+        row.setAttribute("role", "none");
+        var input = document.createElement("input");
+        input.type = "checkbox";
+        input.className = "gv-layout__check";
+        input.setAttribute("role", "menuitemcheckbox");
+        input.setAttribute("aria-checked", "true");
+        input.addEventListener("change", function () { toggle(it.pane); });
+        var text = document.createElement("span");
+        text.className = "gv-layout__label";
+        text.textContent = it.label();
+        row.appendChild(input);
+        row.appendChild(text);
+        menu.appendChild(row);
+        checks[it.pane] = input;
+      });
+      menu.addEventListener("click", function (ev) { ev.stopPropagation(); });
+      menu.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          closeLayoutMenu();
+          if (menuBtn) menuBtn.focus();
+        }
+      });
+      document.addEventListener("click", function (ev) {
+        if (!menu.hidden && ev.target !== menuBtn && !menu.contains(ev.target)) closeLayoutMenu();
+      });
+    }
+    if (menuBtn && menu) {
+      menuBtn.addEventListener("click", function (ev) {
         ev.stopPropagation();
-        toggle(btn.getAttribute("data-pane-toggle"));
+        if (menu.hidden) openLayoutMenu();
+        else closeLayoutMenu();
       });
-    });
-    // A collapsed strip opens on a click anywhere on it, not just on the small toggle.
-    Object.keys(panes).forEach(function (name) {
-      var el = panes[name];
-      if (!el) return;
-      el.addEventListener("click", function (ev) {
-        if (shown[name] && !ev.target.closest("[data-pane-toggle]")) toggle(name);
-      });
-    });
+    }
+
     window.addEventListener("resize", apply);
     // The available width also changes without a window resize — the branch list appears with the
     // first graph reply, a pane collapses — and a saved width must be re-clamped to it, or a layout

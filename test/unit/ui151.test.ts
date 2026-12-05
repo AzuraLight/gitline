@@ -179,6 +179,17 @@ describe("pane layout values", () => {
     assert.deepStrictEqual(eff({ sidebar: false, log: true, preview: false }, 500, {}), { sidebar: false, log: false, preview: true });
   });
 
+  it("a hand-opened graph takes the area even where graph and preview no longer fit", () => {
+    const saved = { sidebar: false, log: false, preview: false };
+    const eff = layoutMath.effectiveCollapsed;
+    // Narrow panel: the preview folds by width, and the Layout menu puts the graph back.
+    assert.deepStrictEqual(eff(saved, 500, { log: true }), { sidebar: false, log: false, preview: true });
+    // Wide again: nothing is folded, and the override goes away with the next apply (layout.js).
+    assert.deepStrictEqual(eff(saved, 1200, { log: true }), saved);
+    // A preview the user hid stays hidden: opening the graph does not bring it back.
+    assert.deepStrictEqual(eff({ sidebar: false, log: false, preview: true }, 500, { log: true }), { sidebar: false, log: false, preview: true });
+  });
+
   it("keeps a pane the user opened by hand while the panel is narrow, and the saved choice untouched", () => {
     const saved = { sidebar: false, log: false, preview: false };
     const eff = layoutMath.effectiveCollapsed;

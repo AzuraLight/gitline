@@ -24,7 +24,7 @@ Gitline is a focused alternative to GitLens that puts a real Git graph in the bo
 
 - **SVG lane graph** — color-coded branches with smooth bezier merges.
 - **Ref labels** next to each commit: `HEAD`, tags, local and remote branches. A local branch and its remote at the same commit share one label (`main ⇄`); past two labels the rest fold into `+N` (hover for the list), so the message stays readable.
-- **Resizable, collapsible panes** — collapse the branch list, the graph or the preview from the chevron in its header; drag the dividers (or focus one and use ←/→, Enter to collapse, double-click to reset). Sizes are remembered. In a narrow graph pane, author, time and hash give way to the message.
+- **Resizable, hideable panes** — the gear at the top right (**Layout**) shows or hides the branch list, the graph and the preview, so a short panel gives its height to what you need; drag the dividers (or focus one and use ←/→, Enter to hide, double-click to reset). Sizes and hidden panes are remembered. In a narrow graph pane, author, time and hash give way to the message.
 - **Your columns, your dates** — right-click the column header to show or hide author, date and SHA; pick relative (`3h ago`) or absolute (`2026-11-11 14:05`) dates. Optionally tint the current branch's commits (as in JetBrains IDEs) when other branches are shown too.
 - **Keyboard** — ↑/↓, Page Up/Down, Home/End move through commits; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+↓/↑ follow the first parent / child; <kbd>Shift</kbd>+<kbd>F10</kbd> opens the commit menu; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>F</kbd> searches.
 - **All branches** — one graph of every local and remote branch and tag. Commits that are not on your current branch (not reachable from `HEAD`) are dimmed, so unmerged work stands out. Clicking a single branch dims the same way; **HEAD (default log)** shows just the current branch.
@@ -108,9 +108,9 @@ Off by default. Turn it on with the `gitline.inlineBlame.enabled` setting or **G
 
 | Target | Actions |
 |---|---|
-| **Commit** | Checkout (detached) · Create branch / tag here · Cherry-pick · Revert · Merge / Rebase · Interactive rebase from here · Reset (soft / mixed / hard) · Mark / compare with marked · Copy SHA / message · Open patch |
-| **Local branch** | Checkout · Merge / Rebase · Push · Force push (with lease) · Rename · Delete / Force delete · Copy name |
-| **Remote branch** | Create tracking branch · Fetch · Merge · Delete on remote · Copy name |
+| **Commit** | Open commit in browser · Checkout (detached) · Create branch / tag here · Cherry-pick · Revert · Merge / Rebase · Interactive rebase from here · Reset (soft / mixed / hard) · Mark / compare with marked · Copy SHA / message · Open patch |
+| **Local branch** | Open branch in browser · Checkout · Merge / Rebase · Push · Force push (with lease) · Rename · Delete / Force delete · Copy name |
+| **Remote branch** | Open branch in browser · Create tracking branch · Fetch · Merge · Delete on remote · Copy name |
 | **Stash** | Apply · Pop · Drop · Copy ref |
 
 Destructive actions show a modal confirmation. Branch/tag creation and rename prompt for the name. A new tag also asks for a message: type one for an **annotated tag**, or leave it empty for a lightweight one.
@@ -152,6 +152,9 @@ For per-file history: right-click any file → **Gitline: File History**, or use
 | `gitline.graph.highlightCurrentBranch` | `false` | Tint the current branch's commits when the graph also shows other branches. |
 | `gitline.graph.messageAlignment` | `lane` | Where commit messages start: `lane` (right after the lanes of each row, close to its node — as in VS Code's own Source Control graph) or `column` (one column after the graph's widest point). |
 | `gitline.performance.suggestCommitGraph` | `true` | When a large repository's history loads slowly because it has no commit-graph file (common right after a clone), offer to build one. Gitline asks first; "Don't Ask Again" applies to that repository. |
+| `gitline.remote.hostProviders` | `{}` | Map a hostname to a provider for hosts that are not recognised automatically, e.g. `{ "git.example.com": "gitlab" }`. Providers: `github`, `gitlab`, `bitbucket`, `azure`, `gitea`, `generic`. |
+| `gitline.remote.commitUrlTemplates` | `{}` | Map a hostname to a commit URL template for custom hosts, e.g. `{ "git.example.com": "https://git.example.com/{path}/commit/{sha}" }`. Placeholders: `{host}`, `{path}`, `{sha}`. |
+| `gitline.remote.branchUrlTemplates` | `{}` | Map a hostname to a branch URL template for custom hosts. Placeholders: `{host}`, `{path}`, `{branch}`. |
 
 All `gitline.graph.*` settings are window-scoped: set them in user or workspace settings (not per folder of a multi-root workspace).
 

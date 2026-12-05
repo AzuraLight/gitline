@@ -2,7 +2,7 @@
   "name": "gitline",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "1.11.0",
+  "version": "1.13.0",
   "publisher": "AzuraLight",
   "author": {
     "name": "AzuraLight"
@@ -242,6 +242,38 @@
           "default": true,
           "scope": "window",
           "markdownDescription": "%config.performance.suggestCommitGraph%"
+        },
+        "gitline.remote.hostProviders": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "github",
+              "gitlab",
+              "bitbucket",
+              "azure",
+              "gitea",
+              "generic"
+            ]
+          },
+          "markdownDescription": "%config.remote.hostProviders%"
+        },
+        "gitline.remote.commitUrlTemplates": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          },
+          "markdownDescription": "%config.remote.commitUrlTemplates%"
+        },
+        "gitline.remote.branchUrlTemplates": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          },
+          "markdownDescription": "%config.remote.branchUrlTemplates%"
         }
       }
     },

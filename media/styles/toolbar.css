@@ -8,8 +8,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--gv-space-1) var(--gv-space-3);
-  padding: var(--gv-space-2) var(--gv-space-3);
+  gap: 4px 8px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--gv-line-strong);
   background: var(--gv-surface-2);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--vscode-widget-shadow, #000) 8%, transparent);
@@ -23,7 +23,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--gv-space-2) var(--gv-space-3);
+  gap: 6px 8px;
   flex: 0 1 auto;
   min-width: 0;
   max-width: 45%;
@@ -37,7 +37,7 @@
 .gv-shell .gv-topbar__title-block {
   display: inline-flex;
   align-items: center;
-  gap: var(--gv-space-2);
+  gap: 6px;
 }
 
 .gv-shell .gv-topbar__mark {
@@ -55,15 +55,15 @@
 
 .gv-shell .gv-topbar .gv-title {
   margin: 0;
-  font-size: 1.04em;
+  font-size: 1em;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
 
 .gv-shell .gv-repo-badge {
-  font-size: 0.86em;
+  font-size: 0.82em;
   font-weight: 600;
-  padding: 3px 10px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--vscode-badge-background) 90%, transparent);
   color: var(--vscode-badge-foreground);
@@ -78,8 +78,8 @@
 .gv-shell .gv-topbar__path {
   font-size: 0.76em;
   opacity: 0.7;
-  padding: 2px 0 var(--gv-space-2);
-  margin: 0 0 var(--gv-space-1);
+  padding: 2px 0 6px;
+  margin: 0 0 2px;
   word-break: break-all;
   line-height: 1.35;
   border-bottom: 1px solid var(--gv-line);
@@ -89,7 +89,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--gv-space-2) 12px;
+  gap: 6px 8px;
   flex: 1 1 320px;
   justify-content: flex-end;
   min-width: 0;
@@ -103,11 +103,11 @@
 .gv-shell .gv-search {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex: 1 1 280px;
   min-width: 160px;
   max-width: 480px;
-  padding: 3px 6px 3px 10px;
+  padding: 2px 6px 2px 9px;
   border-radius: var(--gv-r-md);
   background: color-mix(in srgb, var(--vscode-input-background) 92%, transparent);
   border: 1px solid var(--vscode-input-border, var(--gv-line));
@@ -133,8 +133,8 @@
   background: transparent;
   color: var(--vscode-input-foreground, var(--vscode-foreground));
   font: inherit;
-  font-size: 0.86em;
-  padding: 4px 0;
+  font-size: 0.84em;
+  padding: 2px 0;
 }
 
 .gv-shell .gv-search__input::placeholder {
@@ -208,7 +208,7 @@
 .gv-shell .gv-merge-toggle {
   display: inline-flex;
   gap: 2px;
-  margin-left: 6px;
+  margin-left: 4px;
 }
 
 /* Outlined round toolbar buttons: merge filters and pull / push / fetch. */
@@ -216,7 +216,7 @@
 .gv-shell .gv-sync__btn {
   font-family: var(--gv-font-mono);
   font-weight: 600;
-  padding: 3px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: transparent;
   border: 1px solid var(--gv-line);
@@ -284,7 +284,7 @@
   display: block;
   width: 100%;
   text-align: left;
-  padding: 5px 10px;
+  padding: 4px 9px;
   border: none;
   border-radius: 5px;
   background: transparent;
@@ -307,7 +307,42 @@
 .gv-shell .gv-sync {
   display: inline-flex;
   gap: 2px;
-  margin-left: 6px;
+  margin-left: 4px;
+}
+
+.gv-shell .gv-layout {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-left: 4px;
+}
+
+.gv-shell .gv-layout__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The repo-menu rules come again in layout.css (which loads later), so these are one class
+   more specific: the menu hangs off the button's right edge instead of running off the panel. */
+.gv-shell .gv-repo-menu.gv-layout__menu {
+  right: 0;
+  left: auto;
+  min-width: 190px;
+  max-width: 260px;
+}
+
+.gv-shell .gv-repo-menu .gv-layout__item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.gv-shell .gv-repo-menu .gv-layout__item input {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--vscode-focusBorder);
 }
 
 .gv-shell .gv-sync__btn {

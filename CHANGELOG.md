@@ -1,5 +1,49 @@
 # Changelog
 
+## 1.13.0
+
+### Changed
+
+- **The pane header row is gone; a Layout menu replaces it.** The branch list, the graph and the
+  preview no longer carry a title bar with a chevron — that row cost vertical space in a panel
+  that is usually short. The gear at the top right opens a **Layout** dropdown with one checkbox
+  per pane, so the space goes to what you need. A hidden pane leaves the layout entirely (the
+  graph and the preview still never hide together), its divider goes with it, and sizes and
+  hidden panes are remembered.
+- **A tighter UI.** Smaller toolbar paddings and gaps, 20 px branch groups over 21 px branch rows,
+  commit rows down from 30 px to 26 px, and slimmer detail, file and working-changes spacing: the
+  same panel now shows several more commits.
+
+### Added
+
+- **Remote branches say whether their group is open.** Each group (`Remote: origin`, `Local`)
+  shows a chevron that turns when opened, plus how many branches it holds, and the chevron and
+  count are exposed to screen readers through `aria-expanded`.
+
+### Fixed
+
+- The right-click **Layout** menu opens from the button's right edge instead of running off the
+  panel.
+
+## 1.12.0
+
+### Added
+
+- **Open commits and branches in the browser** ([#6](https://github.com/AzuraLight/gitline/issues/6)).
+  Right-click a commit, a local branch or a remote branch and choose **Open commit in browser** /
+  **Open branch in browser**. HTTPS, SSH (`ssh://`) and SCP-style remotes (`git@host:group/repo.git`)
+  are resolved to the hosting service's web URL for GitHub, GitLab (including self-hosted and
+  nested groups), Bitbucket, Azure DevOps (cloud and Server) and Gitea. A local branch uses its
+  configured upstream; when several remotes exist you pick one. Unpushed refs are explained before
+  opening. Custom hosts can be described with `gitline.remote.hostProviders` and the
+  `gitline.remote.commitUrlTemplates` / `gitline.remote.branchUrlTemplates` settings.
+
+### Fixed
+
+- **A context menu no longer gets clipped in a short panel** ([#7](https://github.com/AzuraLight/gitline/issues/7)).
+  The menu opens upwards when there is more room above, and scrolls when it is taller than the
+  panel, so every item stays reachable.
+
 ## 1.11.0
 
 ### Fixed

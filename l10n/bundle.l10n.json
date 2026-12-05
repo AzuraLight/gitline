@@ -127,8 +127,9 @@
   "No branch matches “{0}”": "No branch matches “{0}”",
   "Resize the branch list": "Resize the branch list",
   "Resize the preview": "Resize the preview",
-  "Drag or use ←/→ to resize · double-click to reset · Enter to collapse": "Drag or use ←/→ to resize · double-click to reset · Enter to collapse",
-  "Collapse or expand: {0}": "Collapse or expand: {0}",
+  "Drag or use ←/→ to resize · double-click to reset · Enter to hide": "Drag or use ←/→ to resize · double-click to reset · Enter to hide",
+  "Layout": "Layout",
+  "Show or hide panes": "Show or hide panes",
   "+{0}": "+{0}",
   "Commits — ↑/↓ to move, Ctrl/Cmd+↓/↑ to follow parent/child, Enter to open": "Commits — ↑/↓ to move, Ctrl/Cmd+↓/↑ to follow parent/child, Enter to open",
   "Workspace": "Workspace",
@@ -226,5 +227,14 @@
   "Gitline: Loading the history of {0} took {1}s. Git can build its commit-graph index to make it about 10 times faster. It only adds an index file; your history is not changed.": "Gitline: Loading the history of {0} took {1}s. Git can build its commit-graph index to make it about 10 times faster. It only adds an index file; your history is not changed.",
   "Gitline: Building the commit-graph index…": "Gitline: Building the commit-graph index…",
   "Gitline: Could not build the commit-graph index: {0}": "Gitline: Could not build the commit-graph index: {0}",
-  "Gitline: Commit-graph index built.": "Gitline: Commit-graph index built."
+  "Gitline: Commit-graph index built.": "Gitline: Commit-graph index built.",
+  "Open commit in browser": "Open commit in browser",
+  "Open branch in browser": "Open branch in browser",
+  "Open in which remote?": "Open in which remote?",
+  "No Git remotes are configured for this repository.": "No Git remotes are configured for this repository.",
+  "None of this repository's remotes has a web address that can be opened in a browser.": "None of this repository's remotes has a web address that can be opened in a browser.",
+  "This commit is not on any remote-tracking branch yet. It may not be pushed — open it in the browser anyway?": "This commit is not on any remote-tracking branch yet. It may not be pushed — open it in the browser anyway?",
+  "Open Anyway": "Open Anyway",
+  "Branch {0} has no matching branch on {1} yet. It may not be pushed — open it in the browser anyway?": "Branch {0} has no matching branch on {1} yet. It may not be pushed — open it in the browser anyway?",
+  "Gitline: Could not open the browser: {0}": "Gitline: Could not open the browser: {0}"
 }

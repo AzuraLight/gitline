@@ -127,8 +127,9 @@
   "No branch matches “{0}”": "“{0}”에 맞는 브랜치가 없습니다",
   "Resize the branch list": "브랜치 목록 크기 조절",
   "Resize the preview": "미리보기 크기 조절",
-  "Drag or use ←/→ to resize · double-click to reset · Enter to collapse": "드래그하거나 ←/→로 크기 조절 · 더블클릭으로 초기화 · Enter로 접기",
-  "Collapse or expand: {0}": "접기/펴기: {0}",
+  "Drag or use ←/→ to resize · double-click to reset · Enter to hide": "드래그하거나 ←/→로 크기 조절 · 더블클릭으로 초기화 · Enter로 숨기기",
+  "Layout": "레이아웃",
+  "Show or hide panes": "분할 창 표시/숨기기",
   "+{0}": "+{0}",
   "Commits — ↑/↓ to move, Ctrl/Cmd+↓/↑ to follow parent/child, Enter to open": "커밋 — ↑/↓로 이동, Ctrl/Cmd+↓/↑로 부모/자식 따라가기, Enter로 열기",
   "Workspace": "작업 공간",
@@ -226,5 +227,14 @@
   "Gitline: Loading the history of {0} took {1}s. Git can build its commit-graph index to make it about 10 times faster. It only adds an index file; your history is not changed.": "Gitline: {0}의 이력을 불러오는 데 {1}초가 걸렸습니다. Git의 커밋 그래프 색인(commit-graph)을 만들면 약 10배 빨라집니다. 색인 파일만 추가되며 이력은 바뀌지 않습니다.",
   "Gitline: Building the commit-graph index…": "Gitline: 커밋 그래프 색인을 만드는 중…",
   "Gitline: Could not build the commit-graph index: {0}": "Gitline: 커밋 그래프 색인을 만들지 못했습니다: {0}",
-  "Gitline: Commit-graph index built.": "Gitline: 커밋 그래프 색인을 만들었습니다."
+  "Gitline: Commit-graph index built.": "Gitline: 커밋 그래프 색인을 만들었습니다.",
+  "Open commit in browser": "브라우저에서 커밋 열기",
+  "Open branch in browser": "브라우저에서 브랜치 열기",
+  "Open in which remote?": "어느 리모트에서 열까요?",
+  "No Git remotes are configured for this repository.": "이 저장소에 설정된 Git 리모트가 없습니다.",
+  "None of this repository's remotes has a web address that can be opened in a browser.": "이 저장소의 리모트 중 브라우저에서 열 수 있는 웹 주소가 없습니다.",
+  "This commit is not on any remote-tracking branch yet. It may not be pushed — open it in the browser anyway?": "이 커밋은 아직 어떤 원격 추적 브랜치에도 없습니다. 아직 푸시되지 않았을 수 있습니다 — 그래도 브라우저에서 열까요?",
+  "Open Anyway": "그래도 열기",
+  "Branch {0} has no matching branch on {1} yet. It may not be pushed — open it in the browser anyway?": "브랜치 {0}에 해당하는 브랜치가 {1}에 아직 없습니다. 아직 푸시되지 않았을 수 있습니다 — 그래도 브라우저에서 열까요?",
+  "Gitline: Could not open the browser: {0}": "Gitline: 브라우저를 열지 못했습니다: {0}"
 }

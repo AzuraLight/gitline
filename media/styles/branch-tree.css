@@ -25,26 +25,11 @@
   display: none !important;
 }
 
-.gv-shell .gv-ref-sidebar__head {
-  flex-shrink: 0;
-  padding: var(--gv-space-2) var(--gv-space-3);
-  border-bottom: 1px solid var(--gv-line);
-  background: color-mix(in srgb, var(--vscode-sideBarSectionHeader-background, var(--gv-surface-2)) 70%, var(--gv-surface-0));
-}
-
-.gv-shell .gv-ref-sidebar__title {
-  font-size: 0.68em;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--gv-muted);
-}
-
 .gv-shell .gv-ref-tree-scroll {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 4px 0 var(--gv-space-3);
+  padding: 2px 0 8px;
 }
 
 .gv-shell .gv-ref-node {
@@ -69,9 +54,9 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 22px;
-  padding: 0 8px 0 6px;
-  font-size: 0.78em;
+  height: 20px;
+  padding: 0 6px;
+  font-size: 0.76em;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
@@ -88,19 +73,44 @@
   display: none;
 }
 
-.gv-shell .gv-ref-folder__summary::before {
+.gv-shell .gv-ref-folder__summary::marker {
   content: "";
-  width: 16px;
-  height: 16px;
+}
+
+/* A CSS triangle: unlike a data-URI mask it is never blocked by the webview's CSP. */
+.gv-shell .gv-ref-folder__chevron {
   flex-shrink: 0;
-  background-color: currentColor;
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M6 4l4 4-4 4V4z'/></svg>") no-repeat center / 16px;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M6 4l4 4-4 4V4z'/></svg>") no-repeat center / 16px;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid currentColor;
+  opacity: 0.8;
   transition: transform 0.12s ease;
 }
 
-.gv-shell .gv-ref-folder[open] > .gv-ref-folder__summary::before {
+.gv-shell .gv-ref-folder[open] > .gv-ref-folder__summary .gv-ref-folder__chevron {
   transform: rotate(90deg);
+}
+
+.gv-shell .gv-ref-folder__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gv-shell .gv-ref-folder__count {
+  flex-shrink: 0;
+  min-width: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.86em;
+  font-weight: 600;
+  text-align: center;
+  background: color-mix(in srgb, var(--gv-muted) 16%, transparent);
+  color: var(--gv-muted);
 }
 
 .gv-shell .gv-ref-folder__list {
@@ -119,15 +129,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 24px;
-  padding: 0 8px 0 26px;
+  height: 21px;
+  padding: 0 8px 0 22px;
   margin: 0;
   border: none;
   border-radius: 0;
   background: transparent;
   color: var(--vscode-foreground);
   font: inherit;
-  font-size: 0.85em;
+  font-size: 0.82em;
   text-align: left;
   cursor: pointer;
   transition: background 0.08s ease;
@@ -137,20 +147,20 @@
 .gv-shell .gv-ref-item__btn::before {
   content: "";
   position: absolute;
-  left: 10px;
+  left: 9px;
   top: 50%;
   transform: translateY(-50%);
-  width: 12px;
-  height: 12px;
-  background-color: currentColor;
-  opacity: 0.55;
-  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
 }
 
-.gv-shell .gv-ref-item__btn--local::before,
 .gv-shell .gv-ref-item__btn--remote::before {
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M11.5 4a1.5 1.5 0 1 0-2 1.41V7H7a2 2 0 0 0-2 2v.59A1.5 1.5 0 1 0 6 9.59V9a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1-1V5.41A1.5 1.5 0 0 0 11.5 4zM4.5 13a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zM10 5a.5.5 0 1 1 1 0 .5.5 0 0 1-1 0z'/></svg>") no-repeat center / 12px;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M11.5 4a1.5 1.5 0 1 0-2 1.41V7H7a2 2 0 0 0-2 2v.59A1.5 1.5 0 1 0 6 9.59V9a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1-1V5.41A1.5 1.5 0 0 0 11.5 4zM4.5 13a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1zM10 5a.5.5 0 1 1 1 0 .5.5 0 0 1-1 0z'/></svg>") no-repeat center / 12px;
+  background: transparent;
+  border: 1.5px solid currentColor;
+  opacity: 0.75;
 }
 
 .gv-shell .gv-ref-item__btn--head,
@@ -217,9 +227,9 @@
 
 .gv-shell .gv-ref-badge {
   flex-shrink: 0;
-  font-size: 0.66em;
+  font-size: 0.62em;
   font-weight: 700;
-  padding: 1px 6px;
+  padding: 0 5px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--vscode-charts-green, #7ee787) 25%, transparent);
   color: var(--vscode-charts-green, #7ee787);

@@ -42,8 +42,8 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--gv-space-3);
-  padding: 0 var(--gv-space-3) 0 var(--gv-space-2);
+  gap: var(--gv-space-2);
+  padding: 0 var(--gv-space-2) 0 6px;
   overflow: hidden;
 }
 
@@ -94,11 +94,11 @@
 .gv-shell .gv-unified-commit {
   flex: 1;
   min-width: 0;
-  padding: 0 var(--gv-space-3) 0 var(--gv-space-2);
+  padding: 0 var(--gv-space-2) 0 6px;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--gv-space-3);
+  gap: var(--gv-space-2);
   min-height: 0;
 }
 
@@ -107,7 +107,7 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   overflow: hidden;
 }
 
@@ -115,8 +115,8 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 0.8em;
+  gap: 8px;
+  font-size: 0.78em;
   color: var(--gv-muted);
 }
 
@@ -156,8 +156,8 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  padding: 1px 7px;
-  font-size: 0.72em;
+  padding: 1px 6px;
+  font-size: 0.7em;
   font-weight: 700;
   line-height: 1.5;
   border-radius: 999px;
