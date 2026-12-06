@@ -19,6 +19,16 @@
   folder's when there is one, otherwise the repository's, which is created — as Source Control
   does, escaping `*`, `?`, `[`, a leading `!` or `#` and backslashes so the entry stays one name.
   A short notice in the pane says which file got the line.
+- **Generate the commit message with AI.** The working-changes pane has a sparkles button
+  immediately left of **Commit**: it reads the change (file list, diff, the beginning of new
+  files) and the repository's recent subjects, and writes a **Conventional Commits** message with
+  a scope — `feat(graph): …` — into the box for you to edit before committing. Nothing is
+  committed by it. It uses VS Code's language model API (the models Copilot Chat uses, with the
+  user's own consent and quota), so it needs VS Code 1.90+ and a signed-in chat model provider,
+  and says so in the pane when either is missing.
+- Three settings: `gitline.commitMessage.provider` (`copilot`), `.model` (`gpt-4o`) and
+  `.prompt` (the Conventional Commits + scope instructions; the recent subjects and the change
+  are appended to it). A prompt emptied falls back to the default.
 
 ## 1.14.0
 

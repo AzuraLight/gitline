@@ -251,5 +251,16 @@
   "Stage Folder": "Stage Folder",
   "Unstage Folder": "Unstage Folder",
   "{0} is not in the last commit — there is no committed version to open.": "{0} is not in the last commit — there is no committed version to open.",
-  "Added {0} to {1}.": "Added {0} to {1}."
+  "Added {0} to {1}.": "Added {0} to {1}.",
+  "Generate commit message with AI": "Generate commit message with AI",
+  "Gitline writes a commit message from your uncommitted changes.": "Gitline writes a commit message from your uncommitted changes.",
+  "Generating a commit message needs VS Code 1.90 or newer with the language model API (e.g. GitHub Copilot).": "Generating a commit message needs VS Code 1.90 or newer with the language model API (e.g. GitHub Copilot).",
+  "No AI model for {0} — install or sign in to a chat model provider (Copilot), or pick another provider / model in gitline.commitMessage.": "No AI model for {0} — install or sign in to a chat model provider (Copilot), or pick another provider / model in gitline.commitMessage.",
+  "No AI model for {0} — available: {1}. Sign in to a chat model provider (Copilot) or pick another provider / model in gitline.commitMessage.": "No AI model for {0} — available: {1}. Sign in to a chat model provider (Copilot) or pick another provider / model in gitline.commitMessage.",
+  "There are no changes to describe yet.": "There are no changes to describe yet.",
+  "The AI model returned nothing usable. Try again, or another model.": "The AI model returned nothing usable. Try again, or another model.",
+  "Gitline is not allowed to use this AI model. Allow it when VS Code asks, or in the AI settings.": "Gitline is not allowed to use this AI model. Allow it when VS Code asks, or in the AI settings.",
+  "This AI model's quota is used up right now. Try again later, or pick another model.": "This AI model's quota is used up right now. Try again later, or pick another model.",
+  "This AI model is no longer available. Pick another one in the settings.": "This AI model is no longer available. Pick another one in the settings.",
+  "The AI model refused the request.": "The AI model refused the request."
 }

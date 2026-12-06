@@ -287,6 +287,10 @@
     workAddToGitignore: function (m) {
       reply({ type: "workNotice", message: "Added " + m.path + (m.folder ? "/" : "") + " to .gitignore." });
     },
+    // AI commit message (1.15.0): the demo answers with a made-up Conventional Commits message.
+    workGenerateMessage: function () {
+      reply({ type: "workGeneratedMessage", root: selectedRepo, message: "feat(checkout): summarise the order before payment\n\nMoves the summary markup out of the template." });
+    },
     workStash: function () {},
     workDiscardAll: function () {},
     workClean: function () {},

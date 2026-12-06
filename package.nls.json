@@ -40,5 +40,8 @@
   "config.remote.branchUrlTemplates": "Custom branch URL template for a host, e.g. `{ \"git.example.com\": \"{base}/tree/{branch}\" }`. Placeholders: `{base}`, `{host}`, `{path}`, `{branch}`.",
   "config.graph.messageAlignment": "Where each commit's message starts.",
   "config.graph.messageAlignment.lane": "Right after the lanes of its own row, close to its node.",
-  "config.graph.messageAlignment.column": "In one column, after the widest point of the graph."
+  "config.graph.messageAlignment.column": "In one column, after the widest point of the graph.",
+  "config.commitMessage.provider": "The model provider for AI commit messages — the `vendor` of VS Code's language model API. GitHub Copilot is `copilot`. The **Generate commit message** button in the working-changes pane uses this provider and the model below.",
+  "config.commitMessage.model": "The model to use: a family name (`gpt-4o`, `claude-3.5-sonnet`) or an id. VS Code is asked for the provider's model of that family first, then for that id, then for any of the provider's models. With the provider empty, any provider's model of this family does.",
+  "config.commitMessage.prompt": "The instructions sent to the model. Gitline appends the repository's recent commit subjects and the change itself (file list and diff). The default asks for **Conventional Commits** with a scope (`feat(scope): subject`). Empty falls back to the default."
 }

@@ -1,5 +1,7 @@
 import * as path from "path";
 import * as vscode from "vscode";
+import { generateCommitMessage, readCommitMessageSettings } from "./aiCommitMessage";
+import { AiMessageError } from "./commitMessageError";
 import { commitFileUri } from "./commitShowProvider";
 import { errorMessage } from "./errors";
 import { firstChangedLineInWorkTree } from "./gitExec";
@@ -39,6 +41,9 @@ export const WORK_WRITE_MESSAGES = [
   "workStash", "workDiscardAll", "workClean", "workDiscardFile", "workDiscardFiles",
   "workAddToGitignore",
 ] as const;
+
+/** The AI message request: not a write, so it does not queue behind one (see handleWorkMessage). */
+export const WORK_AI_MESSAGE = "workGenerateMessage";
 
 export type WorkMessage = {
   type?: string;
@@ -144,6 +149,9 @@ async function handleWorkMessageNow(root: string, msg: WorkMessage, post: Post, 
     case "workStash":
       await stashFromPanel(root, post);
       return true;
+    case WORK_AI_MESSAGE:
+      await generateMessageForPanel(root, post);
+      return true;
     case "workDiscardAll":
       await discardAllFromPanel(root, post, confirm);
       return true;
@@ -187,6 +195,62 @@ function friendly(raw: string): string {
   if (raw.includes(NO_COMMIT_YET)) return vscode.l10n.t("There is no commit yet to go back to.");
   if (raw.includes(NOTHING_TO_STASH)) return vscode.l10n.t("Nothing was stashed: the chosen changes are empty.");
   return raw;
+}
+
+/** The running AI request, so a second click replaces the first instead of asking twice. */
+let messageRequest: vscode.CancellationTokenSource | null = null;
+
+/**
+ * "Generate commit message": the model reads the change and answers with a message, which the pane
+ * puts in its box for the user to edit before committing. Nothing is committed here. A request that
+ * is still running when a newer one starts (the pane was reopened on another repository) is
+ * cancelled: its answer would be about a change that is no longer on screen.
+ */
+async function generateMessageForPanel(root: string, post: Post): Promise<void> {
+  messageRequest?.cancel();
+  const source = new vscode.CancellationTokenSource();
+  messageRequest = source;
+  const done = () => {
+    if (messageRequest === source) messageRequest = null;
+    source.dispose();
+  };
+  try {
+    const message = await generateCommitMessage(root, readCommitMessageSettings(), source.token);
+    if (source.token.isCancellationRequested) return;
+    // The root lets the webview drop an answer that arrives after it switched repositories.
+    post({ type: "workGeneratedMessage", root, message });
+  } catch (e: unknown) {
+    if (source.token.isCancellationRequested) return;
+    post({ type: "workMessageError", root, message: hintForAiError(e) });
+  } finally {
+    done();
+  }
+}
+
+/** The AI errors the user can resolve (no model, no consent, nothing to describe) become hints. */
+function hintForAiError(e: unknown): string {
+  if (!(e instanceof AiMessageError)) return errorMessage(e);
+  switch (e.code) {
+    case "no-api":
+      return vscode.l10n.t("Generating a commit message needs VS Code 1.90 or newer with the language model API (e.g. GitHub Copilot).");
+    case "no-models": {
+      const label = modelLabel();
+      return e.detail
+        ? vscode.l10n.t("No AI model for {0} — available: {1}. Sign in to a chat model provider (Copilot) or pick another provider / model in gitline.commitMessage.", label, e.detail)
+        : vscode.l10n.t("No AI model for {0} — install or sign in to a chat model provider (Copilot), or pick another provider / model in gitline.commitMessage.", label);
+    }
+    case "no-changes":
+      return vscode.l10n.t("There are no changes to describe yet.");
+    case "empty-answer":
+      return vscode.l10n.t("The AI model returned nothing usable. Try again, or another model.");
+    case "refused":
+      return e.detail || vscode.l10n.t("The AI model refused the request.");
+  }
+}
+
+function modelLabel(): string {
+  const s = readCommitMessageSettings();
+  return `${s.provider}/${s.model}`;
 }
 
 async function commitFromPanel(root: string, msg: WorkMessage, post: Post, confirm: Confirm): Promise<void> {
@@ -513,9 +577,14 @@ async function addToGitignoreFromPanel(root: string, msg: WorkMessage, post: Pos
   const raw = typeof msg.path === "string" ? msg.path : "";
   if (!raw) return;
   const folder = msg.folder === true;
-  const rel = folder ? raw.replace(/\/+$/, "") : (await knownPaths(root, [raw]))[0];
+  const norm = raw.replace(/\\/g, "/");
+  const outside = path.isAbsolute(raw) || norm.split("/").includes("..");
+  // Paths outside the repository go straight to addToGitignore so they are refused with workError
+  // instead of being silently dropped by knownPaths as a stale row.
+  const rel = folder || outside ? norm.replace(/\/+$/, "") : (await knownPaths(root, [raw]))[0];
   if (!rel) return;
   try {
+    if (path.isAbsolute(raw)) throw new Error("not inside the repository");
     const { file, pattern } = await addToGitignore(root, rel, folder);
     const shown = path.relative(root, file).split(path.sep).join("/");
     post({ type: "workNotice", message: vscode.l10n.t("Added {0} to {1}.", pattern, shown) });

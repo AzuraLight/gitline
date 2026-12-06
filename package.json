@@ -274,6 +274,25 @@
             "type": "string"
           },
           "markdownDescription": "%config.remote.branchUrlTemplates%"
+        },
+        "gitline.commitMessage.provider": {
+          "type": "string",
+          "default": "copilot",
+          "scope": "window",
+          "markdownDescription": "%config.commitMessage.provider%"
+        },
+        "gitline.commitMessage.model": {
+          "type": "string",
+          "default": "gpt-4o",
+          "scope": "window",
+          "markdownDescription": "%config.commitMessage.model%"
+        },
+        "gitline.commitMessage.prompt": {
+          "type": "string",
+          "editPresentation": "multilineText",
+          "scope": "window",
+          "default": "You write Git commit messages.\n\nReply with the commit message only — no explanation, no quotes, no Markdown fences.\n\nFormat: Conventional Commits with a scope.\n\n<type>(<scope>): <subject>\n\n- type: feat, fix, docs, style, refactor, perf, test, build, ci, chore or revert — whichever fits the change\n- scope: the module, folder or feature the change touches, in one word; leave it out only when nothing fits\n- subject: imperative mood, lowercase, no trailing period, at most 72 characters\n- add a short body — one or two sentences after a blank line — only when the reason for the change is not obvious from the subject\n- write in the language the repository's recent commit messages use",
+          "markdownDescription": "%config.commitMessage.prompt%"
         }
       }
     },

@@ -357,6 +357,64 @@
   cursor: pointer;
 }
 
+.gv-shell .gv-work-commit__actions {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* "Generate commit message": sits immediately left of Commit, matching its height and rounding.
+   Quiet by default, it takes the accent colour on hover, and spins while the model works. */
+.gv-shell .gv-work-ai {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 4px 7px;
+  font-size: 0.85em;
+  border: 1px solid var(--gv-line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.gv-shell .gv-work-ai:hover:not(:disabled) {
+  background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.2));
+  border-color: color-mix(in srgb, var(--gv-accent) 50%, var(--gv-line));
+  color: var(--gv-accent);
+  opacity: 1;
+}
+
+.gv-shell .gv-work-ai:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+  opacity: 1;
+}
+
+.gv-shell .gv-work-ai:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.gv-shell .gv-work-ai--busy svg {
+  animation: gv-work-ai-spin 1.2s linear infinite;
+}
+
+@keyframes gv-work-ai-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gv-shell .gv-work-ai--busy svg {
+    animation: none;
+  }
+}
+
 .gv-shell .gv-work-commit .gv-rebase-btn:disabled {
   opacity: 0.5;
   cursor: default;
@@ -384,6 +442,20 @@
 }
 
 .gv-shell .gv-work-notice[hidden] {
+  display: none;
+}
+
+/* Advice next to the commit box (the AI request had no answer): quieter than an error. */
+.gv-shell .gv-work-hint {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  font-size: 0.84em;
+  color: var(--gv-muted);
+  max-height: 9em;
+  overflow: auto;
+}
+
+.gv-shell .gv-work-hint[hidden] {
   display: none;
 }
 

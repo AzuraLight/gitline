@@ -85,6 +85,7 @@ export type CommitGraphWebviewUi = {
   workAmend: string;
   workCommit: string;
   workAmendButton: string;
+  workGenerateMessageTitle: string;
   workConflicted: string;
   workStaged: string;
   workUnstaged: string;
@@ -223,6 +224,7 @@ export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
     workAmend: vscode.l10n.t("Amend last commit"),
     workCommit: vscode.l10n.t("Commit"),
     workAmendButton: vscode.l10n.t("Amend"),
+    workGenerateMessageTitle: vscode.l10n.t("Generate commit message with AI"),
     workConflicted: vscode.l10n.t("Merge Changes"),
     workStaged: vscode.l10n.t("Staged Changes"),
     workUnstaged: vscode.l10n.t("Changes"),

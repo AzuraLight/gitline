@@ -251,5 +251,16 @@
   "Stage Folder": "폴더 스테이지",
   "Unstage Folder": "폴더 스테이지 해제",
   "{0} is not in the last commit — there is no committed version to open.": "{0}은(는) 마지막 커밋에 없습니다 — 열 수 있는 커밋 버전이 없습니다.",
-  "Added {0} to {1}.": "{1}에 {0}을(를) 추가했습니다."
+  "Added {0} to {1}.": "{1}에 {0}을(를) 추가했습니다.",
+  "Generate commit message with AI": "AI로 커밋 메시지 생성",
+  "Gitline writes a commit message from your uncommitted changes.": "Gitline이 아직 커밋하지 않은 변경 사항으로 커밋 메시지를 씁니다.",
+  "Generating a commit message needs VS Code 1.90 or newer with the language model API (e.g. GitHub Copilot).": "커밋 메시지 생성에는 언어 모델 API가 있는 VS Code 1.90 이상이 필요합니다(예: GitHub Copilot).",
+  "No AI model for {0} — install or sign in to a chat model provider (Copilot), or pick another provider / model in gitline.commitMessage.": "{0}에 쓸 AI 모델이 없습니다 — 채팅 모델 제공자(Copilot)를 설치하거나 로그인하세요. 또는 gitline.commitMessage에서 다른 제공자/모델을 고르세요.",
+  "No AI model for {0} — available: {1}. Sign in to a chat model provider (Copilot) or pick another provider / model in gitline.commitMessage.": "{0}에 쓸 AI 모델이 없습니다 — 사용 가능: {1}. 채팅 모델 제공자(Copilot)에 로그인하거나 gitline.commitMessage에서 다른 제공자/모델을 고르세요.",
+  "There are no changes to describe yet.": "설명할 변경 사항이 아직 없습니다.",
+  "The AI model returned nothing usable. Try again, or another model.": "AI 모델이 쓸 만한 답을 주지 않았습니다. 다시 시도하거나 다른 모델을 골라 보세요.",
+  "Gitline is not allowed to use this AI model. Allow it when VS Code asks, or in the AI settings.": "Gitline이 이 AI 모델을 쓸 수 없습니다. VS Code가 물을 때 허용하거나 AI 설정에서 허용하세요.",
+  "This AI model's quota is used up right now. Try again later, or pick another model.": "지금은 이 AI 모델의 할당량을 다 썼습니다. 나중에 다시 시도하거나 다른 모델을 고르세요.",
+  "This AI model is no longer available. Pick another one in the settings.": "이 AI 모델은 더 이상 없습니다. 설정에서 다른 모델을 고르세요.",
+  "The AI model refused the request.": "AI 모델이 요청을 거부했습니다."
 }

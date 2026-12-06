@@ -618,6 +618,8 @@
     workError: function (d) { workPane.error(d.message); },
     workNotice: function (d) { workPane.notice(d.message); },
     workSettled: function () { workPane.settled(); },
+    workGeneratedMessage: function (d) { workPane.setGeneratedMessage(d); },
+    workMessageError: function (d) { workPane.generatedMessageError(d); },
     opError: function (d) {
       setOpBusy(false);
       if (S.editorAbort) { S.editorAbort = false; rebaseEditor.showError(d.message); return; }

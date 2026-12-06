@@ -13,12 +13,18 @@
   var INDENT_PX = 16;    // one tree level: a folder row's twisty (10px) plus its gap (6px)
   var BASE_PAD_PX = 7;   // a root row's left padding, as in .gv-file-row
 
+  // The AI button's sparkles (like the icons VS Code uses for AI actions): two four-pointed stars.
+  var ICON_AI = "<svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"currentColor\">" +
+    "<path d=\"M6.2 1.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5L2.8 5l2.5-.9.9-2.5Z\"/>" +
+    "<path d=\"M11.6 7.6l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1Z\"/></svg>";
+
   GV.createWorkPane = function (app, detailPane, menus) {
     var UI = app.UI;
     var S = app.state;
     var draft = { message: "", amend: false, savedMessage: "" }; // savedMessage: typed text before Amend filled it
     var files = null;
     var busy = false;
+    var aiBusy = false;
     var collapsed = {}; // "group|folder path" → true while collapsed; survives redraws
 
     function isOpen() { return S.currentHash === WORK; }
@@ -33,10 +39,19 @@
             u.esc(UI.workMessagePlaceholder || "Commit message") + "\"></textarea>" +
           "<div class=\"gv-work-commit__row\">" +
             "<label class=\"gv-work-amend\"><input type=\"checkbox\" id=\"work-amend\" /> " + u.esc(UI.workAmend || "Amend last commit") + "</label>" +
-            "<button type=\"button\" class=\"gv-rebase-btn gv-rebase-btn--primary\" id=\"btn-work-commit\">" + u.esc(UI.workCommit || "Commit") + "</button>" +
+            "<span class=\"gv-work-commit__actions\">" +
+              // The AI button sits immediately left of Commit.
+              "<button type=\"button\" class=\"gv-work-ai\" id=\"btn-work-ai\" title=\"" +
+                u.esc(UI.workGenerateMessageTitle || "Generate commit message with AI") + "\" aria-label=\"" +
+                u.esc(UI.workGenerateMessageTitle || "Generate commit message with AI") + "\">" +
+                ICON_AI +
+              "</button>" +
+              "<button type=\"button\" class=\"gv-rebase-btn gv-rebase-btn--primary\" id=\"btn-work-commit\">" + u.esc(UI.workCommit || "Commit") + "</button>" +
+            "</span>" +
           "</div>" +
           "<div id=\"work-error\" class=\"gv-work-error\" role=\"alert\" hidden></div>" +
           "<div id=\"work-notice\" class=\"gv-work-notice\" role=\"status\" hidden></div>" +
+          "<div id=\"work-hint\" class=\"gv-work-hint\" role=\"status\" hidden></div>" +
         "</div>" +
         "<div id=\"work-groups\" class=\"gv-work-groups\"><p class=\"gv-detail-files-loading\">" + u.esc(UI.loading || "Loading…") + "</p></div>",
         false);
@@ -70,9 +85,49 @@
         updateCommitButton();
       });
       bind("btn-work-commit", doCommit);
+      bind("btn-work-ai", generateMessage);
       updateCommitButton();
+      setAiBusy(aiBusy); // the pane may be reopened while a request runs
       if (files) renderGroups();
       app.post("requestWorkFiles", {});
+    }
+
+    /**
+     * "Generate commit message": the panel asks the model (VS Code's language model API) from the
+     * working changes; the answer lands in the box to be edited, never straight into a commit.
+     */
+    function generateMessage() {
+      if (aiBusy) return;
+      setAiBusy(true);
+      showError("");
+      showHint("");
+      app.post("workGenerateMessage", {});
+    }
+
+    function setAiBusy(b) {
+      aiBusy = b;
+      var btn = document.getElementById("btn-work-ai");
+      if (!btn) return;
+      btn.disabled = b;
+      btn.classList.toggle("gv-work-ai--busy", b);
+      btn.setAttribute("aria-busy", String(b));
+    }
+
+    /** The model's message: replaces whatever the box held (as VS Code's own box does), then edit it. */
+    function applyGeneratedMessage(message) {
+      setAiBusy(false);
+      if (!isOpen()) {
+        // The pane was closed meanwhile: keep it for when it opens again.
+        draft.message = message;
+        return;
+      }
+      draft.message = message;
+      var ta = document.getElementById("work-message");
+      if (ta) {
+        ta.value = message;
+        growMessage(ta);
+      }
+      updateCommitButton();
     }
 
     /** The message box starts as one line and grows with the text, up to what the stylesheet allows. */
@@ -144,6 +199,26 @@
         noticeTimer = null;
         if (document.getElementById("work-notice") === el) u.setHidden(el, true);
       }, 4000) : null;
+    }
+
+    /**
+     * Advice next to the box (why there is no AI message, e.g. no model signed in). It is not a git
+     * error: it reads as a hint and goes away with the next action.
+     */
+    var hintTimer = null;
+    function showHint(message) {
+      var el = document.getElementById("work-hint");
+      if (!el) return;
+      el.textContent = message || "";
+      u.setHidden(el, !message);
+      if (hintTimer) clearTimeout(hintTimer);
+      hintTimer = message
+        ? setTimeout(function () {
+            hintTimer = null;
+            var again = document.getElementById("work-hint");
+            if (again === el) u.setHidden(el, true);
+          }, 12000)
+        : null;
     }
 
     // ---- File groups ---------------------------------------------------------------------------
@@ -446,12 +521,26 @@
       },
       /** The answer to any write: the commit button may be used again. */
       settled: function () { setBusy(false); },
+      /** The AI request: its answer, or why there was none. */
+      setGeneratedMessage: function (d) {
+        setAiBusy(false); // an answer for another repository still ends the wait
+        if (d.root && S.workRoot && d.root !== S.workRoot) return; // …but is not put in this box
+        showHint("");
+        applyGeneratedMessage(d.message || "");
+      },
+      generatedMessageError: function (d) {
+        setAiBusy(false);
+        if (d.root && S.workRoot && d.root !== S.workRoot) return;
+        // An AI failure is advice next to the box, not a git failure in the pane's error slot.
+        showHint(d.message || "");
+      },
       /** Another repository is shown: its files and the message typed for the old one do not carry over. */
       reset: function () {
         files = null;
         collapsed = {};
         draft = { message: "", amend: false, savedMessage: "" };
         setBusy(false);
+        setAiBusy(false);
       },
     };
   };

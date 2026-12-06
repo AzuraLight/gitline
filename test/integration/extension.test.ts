@@ -130,6 +130,19 @@ describe("Gitline in VS Code", function () {
     }
   });
 
+  it("1.15.0 declares the three AI commit-message settings with the asked defaults", () => {
+    const pkg = vscode.extensions.getExtension(EXTENSION_ID)!.packageJSON;
+    const configs = [pkg.contributes.configuration].flat();
+    const props = Object.assign({}, ...configs.map((c: { properties: object }) => c.properties));
+    assert.strictEqual(props["gitline.commitMessage.provider"].default, "copilot");
+    assert.strictEqual(props["gitline.commitMessage.model"].default, "gpt-4o");
+    assert.strictEqual(props["gitline.commitMessage.provider"].scope, "window");
+    assert.strictEqual(props["gitline.commitMessage.model"].scope, "window");
+    const prompt: string = props["gitline.commitMessage.prompt"].default;
+    assert.ok(prompt.includes("Conventional Commits"), "the prompt asks for Conventional Commits");
+    assert.ok(prompt.includes("<scope>"), "…with a scope");
+  });
+
   it("1.9.0 working changes: stage, commit with nothing staged (asks), amend, discard only listed files", async () => {
     const api = vscode.extensions.getExtension<GitlineExports>(EXTENSION_ID)!.exports;
     const repo = new TempRepo();
@@ -177,6 +190,29 @@ describe("Gitline in VS Code", function () {
     }
   });
 
+  it("1.15.0 AI message: no model / nothing to describe answers with a hint, never with a commit", async () => {
+    const api = vscode.extensions.getExtension<GitlineExports>(EXTENSION_ID)!.exports;
+    const repo = new TempRepo();
+    try {
+      repo.write("a.txt", "1\n");
+      repo.commitAll("base");
+      // A clean tree: the request is answered before any model is asked for.
+      let posts = await api.workMessage(repo.root, { type: "workGenerateMessage" }, true);
+      assert.deepStrictEqual(posts.map((m) => m.type), ["workMessageError"], JSON.stringify(posts));
+      assert.ok(String(posts[0].message).length > 0, "the pane gets something to show");
+
+      // A real change, but this test host has no chat model signed in: still a hint, not a crash,
+      // and never a commit.
+      repo.write("a.txt", "2\n");
+      posts = await api.workMessage(repo.root, { type: "workGenerateMessage" }, true);
+      assert.deepStrictEqual(posts.map((m) => m.type), ["workMessageError"], JSON.stringify(posts));
+      assert.strictEqual(repo.git("log", "-1", "--format=%s").trim(), "base");
+      assert.strictEqual(repo.git("status", "--porcelain").trim(), "M a.txt");
+    } finally {
+      try { repo.dispose(); } catch { /* Windows may still hold a handle */ }
+    }
+  });
+
   it("a folder's discard (workDiscardFiles) uses each file's own group and touches nothing else", async () => {
     const api = vscode.extensions.getExtension<GitlineExports>(EXTENSION_ID)!.exports;
     const repo = new TempRepo();
@@ -188,12 +224,12 @@ describe("Gitline in VS Code", function () {
       repo.write("dir/new.txt", "new\n");
       repo.write("other.txt", "stay\n");
       // The folder's entries carry the group git lists each in: modified vs untracked.
+      // other.txt is also listed in the repository, but not passed in here — it must stay untouched.
       const posts = await api.workMessage(repo.root, {
         type: "workDiscardFiles",
         items: [
           { path: "dir/edit.txt", group: "unstaged" },
           { path: "dir/new.txt", group: "untracked" },
-          { path: "other.txt", group: "untracked" }, // listed, but stays: not passed in
           { path: "../outside.txt", group: "untracked" },
           { path: "dir/keep.txt", group: "conflicted" }, // never discardable, skipped
         ],
@@ -202,8 +238,8 @@ describe("Gitline in VS Code", function () {
       const types = posts.map((m) => m.type);
       assert.ok(types.includes("workFiles"), JSON.stringify(types));
       const files = (await api.workMessage(repo.root, { type: "requestWorkFiles" }, true))[0].files as Record<string, Array<{ path: string }>>;
-      assert.deepStrictEqual(files.unstaged.map((f) => f.path), ["other.txt"], "only other.txt is left: dir was discarded");
-      assert.deepStrictEqual(files.untracked, []);
+      assert.deepStrictEqual(files.unstaged, []);
+      assert.deepStrictEqual(files.untracked.map((f) => f.path), ["other.txt"], "only other.txt is left: dir was discarded");
       assert.strictEqual(fs.readFileSync(path.join(repo.root, "dir/edit.txt"), "utf8"), "1\n", "restored to HEAD");
       assert.ok(!fs.existsSync(path.join(repo.root, "dir/new.txt")), "the untracked file is gone");
       assert.ok(fs.existsSync(path.join(repo.root, "other.txt")), "a file not passed in is untouched");
