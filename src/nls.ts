@@ -157,6 +157,15 @@ export type CommitGraphWebviewUi = {
   worktreeActionsTitle: string;
   ctxCreateWorktree: string;
   ctxCreateWorktreeHere: string;
+  ctxOpenFileAtCommit: string;
+  ctxOpenFilePrevious: string;
+  ctxFileHistory: string;
+  ctxFilterByFolder: string;
+  ctxRestoreFile: string;
+  ctxRestoreDeletedFile: string;
+  ctxExpandAll: string;
+  ctxCollapseAll: string;
+  ctxCopySha: string;
 };
 
 /** Localized strings for the commit graph webview. */
@@ -319,6 +328,15 @@ export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
     worktreeActionsTitle: vscode.l10n.t("Worktree actions"),
     ctxCreateWorktree: vscode.l10n.t("Create worktree…"),
     ctxCreateWorktreeHere: vscode.l10n.t("Create worktree here…"),
+    ctxOpenFileAtCommit: vscode.l10n.t("Open File (Revision)"),
+    ctxOpenFilePrevious: vscode.l10n.t("Open File (Previous Revision)"),
+    ctxFileHistory: vscode.l10n.t("Filter Graph by File"),
+    ctxFilterByFolder: vscode.l10n.t("Filter Graph by Folder"),
+    ctxRestoreFile: vscode.l10n.t("Checkout File from This Commit…"),
+    ctxRestoreDeletedFile: vscode.l10n.t("Restore Deleted File…"),
+    ctxExpandAll: vscode.l10n.t("Expand All"),
+    ctxCollapseAll: vscode.l10n.t("Collapse All"),
+    ctxCopySha: vscode.l10n.t("Copy SHA"),
   };
 }
 

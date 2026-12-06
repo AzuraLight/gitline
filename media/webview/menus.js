@@ -102,6 +102,116 @@
       show(x, y, items);
     }
 
+    /**
+     * 提交/对比/贮藏详情面板中的单个变更文件右键菜单：
+     * 打开差异、打开对应版本/工作区文件、按文件筛选提交图、从提交恢复、在资源管理器中显示、复制路径。
+     */
+    function forDetailFile(f, ctx, x, y) {
+      var mode = (ctx && ctx.mode) || "commit";
+      var deleted = f.status === "D";
+      var diffMsg = mode === "stash"
+        ? { type: "openStashFileDiff", data: { hash: ctx.hash, path: f.path, oldPath: f.oldPath || "" } }
+        : mode === "compare"
+          ? { type: "openCompareFileDiff", data: { a: ctx.a, b: ctx.b, path: f.path, status: f.status || "M", oldPath: f.oldPath || "" } }
+          : { type: "openFileDiff", data: { hash: ctx.hash, path: f.path, status: f.status || "M", oldPath: f.oldPath || "" } };
+
+      var revArgs = deleted
+        ? (mode === "compare"
+            ? { rev: ctx.a, path: f.path, parent: false }
+            : mode === "stash"
+              ? { rev: ctx.hash + "^1", path: f.path, parent: false }
+              : { rev: ctx.hash, path: f.path, parent: true })
+        : { rev: mode === "compare" ? ctx.b : ctx.hash, path: f.path, parent: false };
+
+      var items = [
+        { label: UI.ctxOpenChanges || "Open Changes", run: function () { post(diffMsg.type, diffMsg.data); } },
+        {
+          label: deleted ? (UI.ctxOpenFilePrevious || "Open File (Previous Revision)") : (UI.ctxOpenFileAtCommit || "Open File (Revision)"),
+          run: function () { post("openDetailFileAtRev", revArgs); },
+        },
+        { label: UI.openFileTitle || "Open file", run: function () { post("openDetailWorkFile", { path: f.path }); } },
+        "-",
+        S.pathFilter === f.path
+          ? { label: UI.clearFilterTitle || "Clear file filter", run: function () { if (app.actions && app.actions.filterByPath) app.actions.filterByPath(""); } }
+          : { label: UI.ctxFileHistory || "Filter Graph by File", run: function () { if (app.actions && app.actions.filterByPath) app.actions.filterByPath(f.path); } },
+      ];
+
+      if (mode === "commit") {
+        items.push(
+          "-",
+          deleted
+            ? { label: UI.ctxRestoreDeletedFile || "Restore Deleted File…", run: function () { post("restoreCommitFile", { hash: ctx.hash, path: f.path, parent: true }); } }
+            : { label: UI.ctxRestoreFile || "Checkout File from This Commit…", run: function () { post("restoreCommitFile", { hash: ctx.hash, path: f.path, parent: false }); } }
+        );
+      }
+
+      items.push(
+        "-",
+        { label: UI.ctxRevealInOs || "Reveal in File Explorer", run: function () { post("revealDetailFileInOs", { path: f.path, folder: false }); } },
+        { label: UI.ctxRevealInExplorer || "Reveal in Explorer View", run: function () { post("revealDetailFileInExplorer", { path: f.path, folder: false }); } },
+        "-",
+        { label: UI.ctxCopyPath || "Copy Path", run: function () { post("copyDetailPath", { path: f.path }); } },
+        { label: UI.ctxCopyRelativePath || "Copy Relative Path", run: copy(f.path) }
+      );
+      show(x, y, items);
+    }
+
+    /** 详情面板树形视图中文件夹行的右键菜单：按目录筛选、展开/折叠全部、定位与复制路径。 */
+    function forDetailFolder(folderPath, ctx, x, y) {
+      var items = [
+        S.pathFilter === folderPath
+          ? { label: UI.clearFilterTitle || "Clear file filter", run: function () { if (app.actions && app.actions.filterByPath) app.actions.filterByPath(""); } }
+          : { label: UI.ctxFilterByFolder || "Filter Graph by Folder", run: function () { if (app.actions && app.actions.filterByPath) app.actions.filterByPath(folderPath); } },
+        "-",
+        { label: UI.ctxExpandAll || "Expand All", run: function () { if (ctx && ctx.expandAll) ctx.expandAll(); } },
+        { label: UI.ctxCollapseAll || "Collapse All", run: function () { if (ctx && ctx.collapseAll) ctx.collapseAll(); } },
+        "-",
+        { label: UI.ctxRevealInOs || "Reveal in File Explorer", run: function () { post("revealDetailFileInOs", { path: folderPath, folder: true }); } },
+        { label: UI.ctxRevealInExplorer || "Reveal in Explorer View", run: function () { post("revealDetailFileInExplorer", { path: folderPath, folder: true }); } },
+        "-",
+        { label: UI.ctxCopyPath || "Copy Path", run: function () { post("copyDetailPath", { path: folderPath }); } },
+        { label: UI.ctxCopyRelativePath || "Copy Relative Path", run: copy(folderPath) },
+      ];
+      show(x, y, items);
+    }
+
+    /** 详情面板变更区域空白处的右键菜单：切换列表/树视图、展开/折叠、打开 Patch 视图与复制 SHA。 */
+    function forDetailArea(ctx, x, y) {
+      var mode = (ctx && ctx.mode) || "commit";
+      var isTree = ctx && ctx.fileView === "tree";
+      var items = [
+        {
+          label: isTree ? (UI.fileViewAsList || "View as list") : (UI.fileViewAsTree || "View as tree"),
+          run: function () { if (ctx && ctx.toggleFileView) ctx.toggleFileView(); },
+        },
+      ];
+      if (isTree && ctx && ctx.hasFolders) {
+        items.push(
+          { label: UI.ctxExpandAll || "Expand All", run: function () { if (ctx.expandAll) ctx.expandAll(); } },
+          { label: UI.ctxCollapseAll || "Collapse All", run: function () { if (ctx.collapseAll) ctx.collapseAll(); } }
+        );
+      }
+      if (mode === "commit" && ctx && ctx.hash) {
+        items.push(
+          "-",
+          { label: UI.openGitShow || "Open patch view", run: function () { post("openCommitPatch", { hash: ctx.hash }); } },
+          { label: UI.ctxCopySha || "Copy SHA", run: copy(ctx.hash) }
+        );
+      } else if (mode === "compare" && ctx && ctx.a && ctx.b) {
+        items.push(
+          "-",
+          { label: UI.openGitShow || "Open patch view", run: function () { post("openComparePatch", { a: ctx.a, b: ctx.b }); } }
+        );
+      }
+      if (S.pathFilter) {
+        items.push(
+          "-",
+          { label: UI.clearFilterTitle || "Clear file filter", run: function () { if (app.actions && app.actions.filterByPath) app.actions.filterByPath(""); } }
+        );
+      }
+      show(x, y, items);
+    }
+
     function commitAction(action, hash) {
       return function () { post("commitAction", { action: action, hash: hash }); };
     }
@@ -248,6 +358,9 @@
       forWorking: forWorking,
       forWorkFile: forWorkFile,
       forWorkFolder: forWorkFolder,
+      forDetailFile: forDetailFile,
+      forDetailFolder: forDetailFolder,
+      forDetailArea: forDetailArea,
       forCommit: forCommit,
       forLocalBranch: forLocalBranch,
       forRemoteBranch: forRemoteBranch,

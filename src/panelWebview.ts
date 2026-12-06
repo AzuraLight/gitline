@@ -36,6 +36,7 @@ import {
 import type { GitWorktreeEntry } from "./types";
 import { classifyRevs, defaultViewForRevs, normalizeRevs, revsForDefaultView } from "./viewSelection";
 import {
+  assertCommitHash,
   createBranchFrom,
   createTagAt,
   fetchAll,
@@ -46,6 +47,7 @@ import {
   pullCurrent,
   pushCurrent,
   renameBranch,
+  restoreFileFromCommit,
   runBranchAction,
   runCommitAction,
   runStashAction,
@@ -98,7 +100,7 @@ let shownRoot: string | null = null;
 /** Webview messages that change a repository: they must run where the graph on screen points. */
 const WRITE_MESSAGES = new Set([
   "runSync", "commitAction", "branchAction", "stashAction", "createBranchAt", "createTagAt", "renameBranch",
-  "requestRebaseCommits", "applyRebase", "pausedStep",
+  "requestRebaseCommits", "applyRebase", "pausedStep", "restoreCommitFile",
   "createWorktree", "removeWorktree", "lockWorktree", "unlockWorktree", "pruneWorktrees",
   ...WORK_WRITE_MESSAGES,
 ]);
@@ -1380,6 +1382,136 @@ async function openCommitFileDiff(
   });
 }
 
+/** 校验并解析来自 webview 的仓库内相对路径，防止路径越界。 */
+function resolveSafeRepoPath(root: string, rawPath: string): { rel: string; abs: string } | null {
+  if (!rawPath || rawPath.includes("\0")) return null;
+  const norm = rawPath.replace(/\\/g, "/").replace(/\/+$/, "");
+  if (!norm || norm === ".") return null;
+  const resolvedRoot = path.resolve(root);
+  const abs = path.resolve(resolvedRoot, norm);
+  const rel = path.relative(resolvedRoot, abs).split(path.sep).join("/");
+  if (!rel || rel === "." || rel.startsWith("..") || path.isAbsolute(rel)) return null;
+  return { rel, abs };
+}
+
+/** 仅允许合法的提交哈希或 stash 引用（及其 ^1 父级）。 */
+function parseDetailRev(raw: string): { kind: "commit" | "stash"; rev: string } | null {
+  const t = raw.trim();
+  if (/^[0-9a-f]{7,40}$/i.test(t)) return { kind: "commit", rev: t };
+  if (/^stash@\{\d+\}(\^1)?$/.test(t)) return { kind: "stash", rev: t };
+  return null;
+}
+
+async function openDetailFileAtRev(rawRev: string, filePath: string, useParent: boolean): Promise<void> {
+  const root = shownRoot ?? (await getActiveRepoRoot());
+  if (!root) return;
+  const parsed = parseDetailRev(rawRev);
+  const resolved = resolveSafeRepoPath(root, filePath);
+  if (!parsed || !resolved) return;
+
+  let targetRev = parsed.rev;
+  if (useParent && parsed.kind === "commit") {
+    const parentSha = await readFirstParent(root, parsed.rev);
+    if (!parentSha) {
+      void vscode.window.showWarningMessage(vscode.l10n.t("This is the initial commit — there is no previous revision."));
+      return;
+    }
+    targetRev = parentSha;
+  }
+  try {
+    const doc = await vscode.workspace.openTextDocument(commitFileUri(root, targetRev, resolved.rel));
+    await vscode.window.showTextDocument(doc, { preview: true, preserveFocus: true });
+  } catch (e: unknown) {
+    void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+  }
+}
+
+async function openDetailWorkFile(filePath: string): Promise<void> {
+  const root = shownRoot ?? (await getActiveRepoRoot());
+  if (!root) return;
+  const resolved = resolveSafeRepoPath(root, filePath);
+  if (!resolved) return;
+  try {
+    if (!fs.existsSync(resolved.abs) || fs.statSync(resolved.abs).isDirectory()) {
+      void vscode.window.showWarningMessage(vscode.l10n.t("“{0}” does not exist in the working tree.", resolved.rel));
+      return;
+    }
+    const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(resolved.abs));
+    await vscode.window.showTextDocument(doc, { preview: true, preserveFocus: true });
+  } catch (e: unknown) {
+    void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+  }
+}
+
+async function restoreDetailCommitFile(
+  webview: vscode.Webview,
+  rawHash: string,
+  filePath: string,
+  useParent: boolean,
+): Promise<void> {
+  const root = await getActiveRepoRoot();
+  if (!root) return;
+  let hash: string;
+  try {
+    hash = assertCommitHash(rawHash);
+  } catch {
+    return;
+  }
+  const resolved = resolveSafeRepoPath(root, filePath);
+  if (!resolved) return;
+
+  let sourceSha = hash;
+  let promptText: string;
+  if (useParent) {
+    const parentSha = await readFirstParent(root, hash);
+    if (!parentSha) {
+      void vscode.window.showWarningMessage(vscode.l10n.t("This is the initial commit — there is no previous revision."));
+      return;
+    }
+    sourceSha = parentSha;
+    promptText = vscode.l10n.t(
+      "Restore {0} from parent commit {1} into the working tree?",
+      resolved.rel,
+      parentSha.slice(0, 7),
+    );
+  } else {
+    promptText = vscode.l10n.t(
+      "Checkout {0} from commit {1}? Local uncommitted changes to this file will be overwritten.",
+      resolved.rel,
+      hash.slice(0, 7),
+    );
+  }
+  if (!(await confirm(promptText, true))) return;
+  await reportAndReload(webview, async () => {
+    await restoreFileFromCommit(root, sourceSha, resolved.rel);
+    void vscode.window.setStatusBarMessage(vscode.l10n.t("Restored {0}.", resolved.rel), 3000);
+  });
+}
+
+async function revealDetailFile(filePath: string, inOs: boolean): Promise<void> {
+  const root = shownRoot ?? (await getActiveRepoRoot());
+  if (!root) return;
+  const resolved = resolveSafeRepoPath(root, filePath);
+  if (!resolved) return;
+  if (!fs.existsSync(resolved.abs)) {
+    void vscode.window.showWarningMessage(vscode.l10n.t("“{0}” does not exist in the working tree.", resolved.rel));
+    return;
+  }
+  try {
+    await vscode.commands.executeCommand(inOs ? "revealFileInOS" : "revealInExplorer", vscode.Uri.file(resolved.abs));
+  } catch (e: unknown) {
+    void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+  }
+}
+
+async function copyDetailFilePath(filePath: string): Promise<void> {
+  const root = shownRoot ?? (await getActiveRepoRoot());
+  if (!root) return;
+  const resolved = resolveSafeRepoPath(root, filePath);
+  if (!resolved) return;
+  await copyToClipboard(resolved.abs);
+}
+
 /** Tells the webview to load history filtered to `relativePath`. */
 export async function revealCommitPanelWithPath(relativePath: string): Promise<void> {
   await revealCommitPanelAndReload();
@@ -1471,6 +1603,7 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
           step?: string;
           ref?: string;
           newWindow?: boolean;
+          parent?: boolean;
           items?: Array<{ sha?: string; subject?: string; action?: string; message?: string }>;
         }) => {
           // Anything that changes a repository must act on the one the graph shows.
@@ -1642,6 +1775,30 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
           }
           if (msg?.type === "openCommitPatch" && typeof msg.hash === "string") {
             void openCommitPreview(msg.hash);
+            return;
+          }
+          if (msg?.type === "openDetailFileAtRev" && typeof msg.rev === "string" && typeof msg.path === "string") {
+            void openDetailFileAtRev(msg.rev, msg.path, msg.parent === true);
+            return;
+          }
+          if (msg?.type === "openDetailWorkFile" && typeof msg.path === "string") {
+            void openDetailWorkFile(msg.path);
+            return;
+          }
+          if (msg?.type === "restoreCommitFile" && typeof msg.hash === "string" && typeof msg.path === "string") {
+            void restoreDetailCommitFile(webview, msg.hash, msg.path, msg.parent === true);
+            return;
+          }
+          if (msg?.type === "revealDetailFileInOs" && typeof msg.path === "string") {
+            void revealDetailFile(msg.path, true);
+            return;
+          }
+          if (msg?.type === "revealDetailFileInExplorer" && typeof msg.path === "string") {
+            void revealDetailFile(msg.path, false);
+            return;
+          }
+          if (msg?.type === "copyDetailPath" && typeof msg.path === "string") {
+            void copyDetailFilePath(msg.path);
             return;
           }
           if (

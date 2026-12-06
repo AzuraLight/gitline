@@ -38,7 +38,6 @@ export const DEFAULT_PROMPT = [
   "- type: feat, fix, docs, style, refactor, perf, test, build, ci, chore or revert — whichever fits the change",
   "- scope: the module, folder or feature the change touches, in one word; leave it out only when nothing fits",
   "- subject: imperative mood, lowercase, no trailing period, at most 72 characters",
-  "- add a short body — one or two sentences after a blank line — only when the reason for the change is not obvious from the subject",
   "- write in the language the repository's recent commit messages use",
 ].join("\n");
 

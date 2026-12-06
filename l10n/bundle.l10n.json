@@ -316,5 +316,19 @@
   "Locked worktree {0}.": "Locked worktree {0}.",
   "Unlocked worktree {0}.": "Unlocked worktree {0}.",
   "Prune stale worktree entries? Missing directories will be cleaned from Git's worktree list.": "Prune stale worktree entries? Missing directories will be cleaned from Git's worktree list.",
-  "Pruned stale worktrees.": "Pruned stale worktrees."
+  "Pruned stale worktrees.": "Pruned stale worktrees.",
+  "Open File (Revision)": "Open File (Revision)",
+  "Open File (Previous Revision)": "Open File (Previous Revision)",
+  "Filter Graph by File": "Filter Graph by File",
+  "Filter Graph by Folder": "Filter Graph by Folder",
+  "Checkout File from This Commit…": "Checkout File from This Commit…",
+  "Restore Deleted File…": "Restore Deleted File…",
+  "Expand All": "Expand All",
+  "Collapse All": "Collapse All",
+  "Copy SHA": "Copy SHA",
+  "“{0}” does not exist in the working tree.": "“{0}” does not exist in the working tree.",
+  "This is the initial commit — there is no previous revision.": "This is the initial commit — there is no previous revision.",
+  "Restore {0} from parent commit {1} into the working tree?": "Restore {0} from parent commit {1} into the working tree?",
+  "Checkout {0} from commit {1}? Local uncommitted changes to this file will be overwritten.": "Checkout {0} from commit {1}? Local uncommitted changes to this file will be overwritten.",
+  "Restored {0}.": "Restored {0}."
 }

@@ -105,8 +105,8 @@
   }
 
   var app = { UI: UI, state: S, post: post, saveState: saveState, requestGraph: requestGraph, loadMore: loadMore, actions: {} };
-  var detailPane = GV.createDetailPane(app);
   var menus = GV.createMenus(app);
+  var detailPane = GV.createDetailPane(app, menus);
   // The working-changes pane needs the menus too: its files and folders have their own right-click
   // actions (1.15.0), so the menus are built before it.
   var workPane = GV.createWorkPane(app, detailPane, menus);
@@ -429,6 +429,11 @@
   };
   app.actions.startRebase = rebaseEditor.start;
   app.actions.saveViewAsDefault = function () { post("saveViewAsDefault", {}); };
+  app.actions.filterByPath = function (p) {
+    S.pathFilter = typeof p === "string" ? p : "";
+    applyPathFilter();
+    commitFilterChange();
+  };
 
   // ---- Rendering the host's payload ---------------------------------------------------------
 

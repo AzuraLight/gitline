@@ -211,6 +211,12 @@ export async function renameBranch(cwd: string, oldName: string, newName: string
   await runGitCommand(cwd, ["branch", "-m", o, n]);
 }
 
+/** 从指定提交恢复单个文件到工作区（使用字面路径以避免通配符误匹配）。 */
+export async function restoreFileFromCommit(cwd: string, rawHash: string, repoPath: string): Promise<void> {
+  const hash = assertCommitHash(rawHash);
+  await runGitCommand(cwd, ["--literal-pathspecs", "checkout", hash, "--", repoPath]);
+}
+
 /** Remote name of a local branch's configured upstream, or null when unset. */
 async function branchUpstreamRemote(cwd: string, name: string): Promise<string | null> {
   try {

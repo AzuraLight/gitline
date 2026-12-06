@@ -3,7 +3,7 @@
   "use strict";
   var u = GV.util;
 
-  GV.createDetailPane = function (app) {
+  GV.createDetailPane = function (app, menus) {
     var UI = app.UI;
     var S = app.state;
     var detail = document.getElementById("commit-detail");
@@ -12,11 +12,37 @@
     var lastMode = "commit";
     var collapsed = {};     // folder path → true while collapsed; survives redraws and selection changes
 
+    function detailCtx(mode) {
+      var list = document.getElementById("files-list");
+      var hasFolders = !!(list && list.querySelector(".gv-tree-folder"));
+      return {
+        mode: mode,
+        hash: S.currentHash || "",
+        a: S.markedHash || "",
+        b: S.compareTarget || "",
+        fileView: S.fileView,
+        hasFiles: !!(lastFiles && lastFiles.length),
+        hasFolders: hasFolders,
+        expandAll: expandAll,
+        collapseAll: collapseAll,
+        toggleFileView: toggleFileView,
+      };
+    }
+
     function setContent(html, empty) {
       detail.classList.toggle("gv-detail--empty", !!empty);
       detail.innerHTML = html;
       lastFiles = null;
       onClick("btn-file-view", toggleFileView);
+      var filesList = document.getElementById("files-list");
+      if (filesList) {
+        filesList.addEventListener("contextmenu", function (ev) {
+          if (lastFiles === null) return;
+          if (ev.target && ev.target.closest && ev.target.closest(".gv-file-row, .gv-tree-folder")) return;
+          ev.preventDefault();
+          if (menus && menus.forDetailArea) menus.forDetailArea(detailCtx(lastMode), ev.clientX, ev.clientY);
+        });
+      }
     }
 
     function toggleFileView() {
@@ -132,6 +158,7 @@
     /** label: what the row shows (full path in list mode, file name in tree mode). */
     function buildFileRow(f, mode, label) {
       var item = u.el("li", "gv-file-row gv-file-row--" + (f.status || "M"));
+      item.tabIndex = 0;
       item.appendChild(u.el("span", "gv-file-badge", f.status || "M"));
       var renamed = f.status === "R" && f.oldPath;
       var pathEl = u.el("span", "gv-file-path", label != null ? label : renamed ? f.oldPath + "  →  " + f.path : f.path);
@@ -143,8 +170,27 @@
         stat.appendChild(u.el("span", "gv-file-stat__del", "−" + f.deletions));
       }
       item.appendChild(stat);
-      item.addEventListener("click", function () {
+      function openDiff() {
         app.post(DIFF_TYPE[mode] || DIFF_TYPE.commit, fileDiffMessage(f, mode));
+      }
+      item.addEventListener("click", openDiff);
+      item.addEventListener("contextmenu", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (menus && menus.forDetailFile) menus.forDetailFile(f, detailCtx(mode), ev.clientX, ev.clientY);
+      });
+      item.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          openDiff();
+        } else if (ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10")) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (menus && menus.forDetailFile) {
+            var r = item.getBoundingClientRect();
+            menus.forDetailFile(f, detailCtx(mode), r.left + 40, r.top + r.height);
+          }
+        }
       });
       return item;
     }
@@ -173,7 +219,28 @@
       }
     }
 
-    function folderRow(node, depth) {
+    function expandAll() {
+      collapsed = {};
+      var list = document.getElementById("files-list");
+      if (!list) return;
+      list.querySelectorAll(".gv-tree-folder").forEach(function (row) {
+        setFolderOpen(row, true);
+      });
+    }
+
+    function collapseAll() {
+      var list = document.getElementById("files-list");
+      if (!list) return;
+      list.querySelectorAll(".gv-tree-folder").forEach(function (row) {
+        collapsed[row.dataset.path] = true;
+        row.setAttribute("aria-expanded", "false");
+      });
+      list.querySelectorAll(".gv-tree-folder").forEach(function (row) {
+        if (!row.hidden) setFolderOpen(row, false);
+      });
+    }
+
+    function folderRow(node, depth, mode) {
       var row = u.el("li", "gv-tree-folder");
       row.dataset.path = node.path;
       row.dataset.depth = String(depth);
@@ -186,8 +253,22 @@
       row.appendChild(u.el("span", "gv-tree-count", String(node.count)));
       function toggle() { setFolderOpen(row, row.getAttribute("aria-expanded") !== "true"); }
       row.addEventListener("click", toggle);
+      row.addEventListener("contextmenu", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (menus && menus.forDetailFolder) menus.forDetailFolder(node.path, detailCtx(mode), ev.clientX, ev.clientY);
+      });
       row.addEventListener("keydown", function (ev) {
         var open = row.getAttribute("aria-expanded") === "true";
+        if (ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10")) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (menus && menus.forDetailFolder) {
+            var r = row.getBoundingClientRect();
+            menus.forDetailFolder(node.path, detailCtx(mode), r.left + 40, r.top + r.height);
+          }
+          return;
+        }
         if (ev.key === "Enter" || ev.key === " ") toggle();
         else if (ev.key === "ArrowRight" && !open) setFolderOpen(row, true);
         else if (ev.key === "ArrowLeft" && open) setFolderOpen(row, false);
@@ -201,7 +282,7 @@
     function appendTree(list, nodes, depth, mode) {
       nodes.forEach(function (node) {
         if (node.type === "folder") {
-          list.appendChild(folderRow(node, depth));
+          list.appendChild(folderRow(node, depth, mode));
           appendTree(list, node.children, depth + 1, mode);
           return;
         }
