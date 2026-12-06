@@ -212,6 +212,41 @@ describe("Gitline in VS Code", function () {
     }
   });
 
+  it("Add to .gitignore from the menu writes the nearest .gitignore and answers with a notice", async () => {
+    const api = vscode.extensions.getExtension<GitlineExports>(EXTENSION_ID)!.exports;
+    const repo = new TempRepo();
+    try {
+      repo.write("src/.gitignore", "*.tmp\n");
+      repo.write("src/api/x.ts", "x\n");
+      repo.commitAll("base");
+      repo.write("src/api/new.ts", "n\n");
+      repo.write("root.log", "l\n");
+
+      // A file: the line goes to the nearest .gitignore above it, relative to that file.
+      let posts = await api.workMessage(repo.root, { type: "workAddToGitignore", path: "src/api/new.ts", folder: false }, true);
+      assert.ok(posts.some((m) => m.type === "workNotice"), JSON.stringify(posts));
+      assert.strictEqual(fs.readFileSync(path.join(repo.root, "src", ".gitignore"), "utf8"), "*.tmp\napi/new.ts\n");
+      const files = posts.find((m) => m.type === "workFiles")!.files as Record<string, Array<{ path: string }>>;
+      assert.ok(!files.untracked.some((f) => f.path === "src/api/new.ts"), "ignored now: no longer listed");
+
+      // A folder: its own line ends with a slash, in the .gitignore of the folder above it.
+      posts = await api.workMessage(repo.root, { type: "workAddToGitignore", path: "src/more", folder: true }, true);
+      assert.ok(posts.some((m) => m.type === "workNotice"), JSON.stringify(posts));
+      assert.strictEqual(fs.readFileSync(path.join(repo.root, "src", ".gitignore"), "utf8"), "*.tmp\napi/new.ts\nmore/\n");
+
+      // Outside the repository: refused, nothing written anywhere.
+      posts = await api.workMessage(repo.root, { type: "workAddToGitignore", path: "../escape.txt", folder: false }, true);
+      assert.ok(posts.some((m) => m.type === "workError"), "a path outside the repository is an error");
+      assert.ok(!fs.existsSync(path.join(repo.root, "..", "escape.txt")));
+      // A file git does not list is not touched either (a stale row).
+      posts = await api.workMessage(repo.root, { type: "workAddToGitignore", path: "root.log", folder: false }, true);
+      assert.ok(posts.some((m) => m.type === "workNotice"), "root.log is untracked, so it is listed");
+      assert.strictEqual(fs.readFileSync(path.join(repo.root, ".gitignore"), "utf8"), "root.log\n");
+    } finally {
+      try { repo.dispose(); } catch { /* Windows may still hold a handle */ }
+    }
+  });
+
   it("1.10.0 commit-graph suggestion: the real notification flow — create, cancel, don't ask again, setting off", async () => {
     const api = vscode.extensions.getExtension<GitlineExports>(EXTENSION_ID)!.exports;
     const win = vscode.window as unknown as Record<string, unknown>;

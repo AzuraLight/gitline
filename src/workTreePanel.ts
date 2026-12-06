@@ -4,6 +4,7 @@ import { commitFileUri } from "./commitShowProvider";
 import { errorMessage } from "./errors";
 import { firstChangedLineInWorkTree } from "./gitExec";
 import {
+  addToGitignore,
   canStashStagedOnly,
   cleanUntracked,
   commit,
@@ -14,6 +15,7 @@ import {
   lastCommitMessage,
   NO_COMMIT_YET,
   NOTHING_TO_STASH,
+  pathInHead,
   planDiscard,
   readWorkingFiles,
   stageAll,
@@ -35,6 +37,7 @@ import {
 export const WORK_WRITE_MESSAGES = [
   "workStage", "workUnstage", "workStageAll", "workUnstageAll", "workCommit",
   "workStash", "workDiscardAll", "workClean", "workDiscardFile", "workDiscardFiles",
+  "workAddToGitignore",
 ] as const;
 
 export type WorkMessage = {
@@ -45,6 +48,10 @@ export type WorkMessage = {
   message?: unknown;
   amend?: unknown;
   items?: unknown;
+  /** Adds to .gitignore: the row is a folder, so the pattern ends with a slash. */
+  folder?: unknown;
+  /** A rename's committed side lives at the old path. */
+  oldPath?: unknown;
 };
 
 type Post = (m: unknown) => void;
@@ -154,6 +161,21 @@ async function handleWorkMessageNow(root: string, msg: WorkMessage, post: Post, 
       return true;
     case "openWorkFile":
       await openWorkFile(root, msg);
+      return true;
+    case "openWorkFileHead":
+      await openWorkFileHead(root, msg, post);
+      return true;
+    case "revealWorkFile":
+      await revealWorkFile(root, msg);
+      return true;
+    case "revealWorkFileInExplorer":
+      await revealWorkFileInExplorer(root, msg);
+      return true;
+    case "copyWorkPath":
+      await copyWorkPath(root, msg);
+      return true;
+    case "workAddToGitignore":
+      await addToGitignoreFromPanel(root, msg, post);
       return true;
     default:
       return false;
@@ -412,4 +434,93 @@ async function openWorkFile(root: string, msg: WorkMessage): Promise<void> {
   } catch (e: unknown) {
     void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
   }
+}
+
+/**
+ * "Open file (HEAD)": the committed side of a changed file, as VS Code's Source Control menu has
+ * it. Only a path git lists and that is in HEAD is opened — a new file has no such version.
+ */
+async function openWorkFileHead(root: string, msg: WorkMessage, post: Post): Promise<void> {
+  const [file] = await knownPaths(root, [msg.path]);
+  if (!file) return;
+  // A rename's committed side is at its old path; a new file has no committed side at all.
+  const old = typeof msg.oldPath === "string" && msg.oldPath ? msg.oldPath : "";
+  const at = (await pathInHead(root, file)) ? file : old && (await pathInHead(root, old)) ? old : "";
+  if (!at) {
+    post({ type: "workError", message: vscode.l10n.t("{0} is not in the last commit — there is no committed version to open.", file) });
+    return;
+  }
+  try {
+    const doc = await vscode.workspace.openTextDocument(commitFileUri(root, "HEAD", at));
+    await vscode.window.showTextDocument(doc, { preview: true, preserveFocus: true });
+  } catch (e: unknown) {
+    void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+  }
+}
+
+/** The working copy as the Explorer sees it — a listed file, or a folder row's own folder. */
+async function revealWorkFile(root: string, msg: WorkMessage): Promise<void> {
+  const abs = await knownOrFolderPath(root, msg);
+  if (!abs) return;
+  try {
+    await vscode.commands.executeCommand("revealInExplorer", abs);
+  } catch (e: unknown) {
+    void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+  }
+}
+
+/** "Reveal in File Explorer / Finder": the OS file manager, which works without an Explorer view. */
+async function revealWorkFileInExplorer(root: string, msg: WorkMessage): Promise<void> {
+  const abs = await knownOrFolderPath(root, msg);
+  if (!abs) return;
+  try {
+    await vscode.commands.executeCommand("revealFileInOS", abs);
+  } catch (e: unknown) {
+    void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+  }
+}
+
+/**
+ * The path a reveal acts on: a file git lists, or — for a folder row — that folder, as long as it
+ * is inside the repository. Null when neither holds (a stale row).
+ */
+async function knownOrFolderPath(root: string, msg: WorkMessage): Promise<vscode.Uri | null> {
+  const raw = typeof msg.path === "string" ? msg.path : "";
+  if (!raw) return null;
+  if (msg.folder === true) {
+    if (raw.split("/").includes("..") || path.isAbsolute(raw)) return null;
+    return vscode.Uri.file(path.join(root, raw));
+  }
+  const [file] = await knownPaths(root, [raw]);
+  return file ? vscode.Uri.file(path.join(root, file)) : null;
+}
+
+/** "Copy Path": the full path on disk for a listed file or a folder row. */
+async function copyWorkPath(root: string, msg: WorkMessage): Promise<void> {
+  const abs = await knownOrFolderPath(root, msg);
+  if (!abs) return;
+  await vscode.env.clipboard.writeText(abs.fsPath);
+  void vscode.window.setStatusBarMessage(vscode.l10n.t("Copied to clipboard"), 1500);
+}
+
+/**
+ * "Add to .gitignore": the line goes to the nearest .gitignore above the path (the repository's
+ * own when there is none), so a file under `src/` lands in `src/.gitignore` — as VS Code does.
+ * The webview sends a row, which is a file, or a folder with `folder: true`; only a path inside
+ * this repository is written.
+ */
+async function addToGitignoreFromPanel(root: string, msg: WorkMessage, post: Post): Promise<void> {
+  const raw = typeof msg.path === "string" ? msg.path : "";
+  if (!raw) return;
+  const folder = msg.folder === true;
+  const rel = folder ? raw.replace(/\/+$/, "") : (await knownPaths(root, [raw]))[0];
+  if (!rel) return;
+  try {
+    const { file, pattern } = await addToGitignore(root, rel, folder);
+    const shown = path.relative(root, file).split(path.sep).join("/");
+    post({ type: "workNotice", message: vscode.l10n.t("Added {0} to {1}.", pattern, shown) });
+  } catch (e: unknown) {
+    post({ type: "workError", message: friendly(errorMessage(e)) });
+  }
+  await afterWrite(root, post);
 }

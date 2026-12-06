@@ -237,5 +237,19 @@
   "This commit is not on any remote-tracking branch yet. It may not be pushed — open it in the browser anyway?": "이 커밋은 아직 어떤 원격 추적 브랜치에도 없습니다. 아직 푸시되지 않았을 수 있습니다 — 그래도 브라우저에서 열까요?",
   "Open Anyway": "그래도 열기",
   "Branch {0} has no matching branch on {1} yet. It may not be pushed — open it in the browser anyway?": "브랜치 {0}에 해당하는 브랜치가 {1}에 아직 없습니다. 아직 푸시되지 않았을 수 있습니다 — 그래도 브라우저에서 열까요?",
-  "Gitline: Could not open the browser: {0}": "Gitline: 브라우저를 열지 못했습니다: {0}"
+  "Gitline: Could not open the browser: {0}": "Gitline: 브라우저를 열지 못했습니다: {0}",
+  "Open Changes": "변경 내용 열기",
+  "Open File (HEAD)": "파일 열기 (HEAD)",
+  "Stage Changes": "변경 사항 스테이지",
+  "Unstage Changes": "변경 사항 스테이지 해제",
+  "Add to .gitignore": ".gitignore에 추가",
+  "Reveal in Explorer View": "탐색기 보기에서 표시",
+  "Reveal in File Explorer": "파일 탐색기에서 표시",
+  "Copy Path": "경로 복사",
+  "Copy Relative Path": "상대 경로 복사",
+  "Discard Changes in Folder": "폴더의 변경 사항 버리기",
+  "Stage Folder": "폴더 스테이지",
+  "Unstage Folder": "폴더 스테이지 해제",
+  "{0} is not in the last commit — there is no committed version to open.": "{0}은(는) 마지막 커밋에 없습니다 — 열 수 있는 커밋 버전이 없습니다.",
+  "Added {0} to {1}.": "{1}에 {0}을(를) 추가했습니다."
 }

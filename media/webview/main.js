@@ -105,7 +105,10 @@
 
   var app = { UI: UI, state: S, post: post, saveState: saveState, requestGraph: requestGraph, loadMore: loadMore, actions: {} };
   var detailPane = GV.createDetailPane(app);
-  var workPane = GV.createWorkPane(app, detailPane);
+  var menus = GV.createMenus(app);
+  // The working-changes pane needs the menus too: its files and folders have their own right-click
+  // actions (1.15.0), so the menus are built before it.
+  var workPane = GV.createWorkPane(app, detailPane, menus);
   /** Click on the "Working changes" row: the commit preparation pane (1.9.0). */
   app.actions.showWork = function () {
     document.querySelectorAll(".gv-unified-row--selected, .gv-virtual-row--selected").forEach(function (el) {
@@ -117,7 +120,6 @@
     workPane.show();
   };
   var rebaseEditor = GV.createRebaseEditor(app, detailPane);
-  var menus = GV.createMenus(app);
   var branchTree = GV.createBranchTree(app, menus);
   var commitList = GV.createCommitList(app, detailPane, menus);
   GV.createLayout(app);
@@ -614,6 +616,7 @@
     amendMessage: function (d) { workPane.setAmendMessage(d); },
     workCommitted: function () { workPane.committed(); },
     workError: function (d) { workPane.error(d.message); },
+    workNotice: function (d) { workPane.notice(d.message); },
     workSettled: function () { workPane.settled(); },
     opError: function (d) {
       setOpBusy(false);

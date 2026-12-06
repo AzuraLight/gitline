@@ -375,6 +375,18 @@
   display: none;
 }
 
+/* A confirmation without an action ("Added src/api/ to .gitignore."): muted, and gone after a few
+   seconds — the working-changes list itself does not change visibly when a line is added. */
+.gv-shell .gv-work-notice {
+  margin-top: 6px;
+  font-size: 0.84em;
+  color: var(--gv-muted);
+}
+
+.gv-shell .gv-work-notice[hidden] {
+  display: none;
+}
+
 .gv-shell .gv-work-groups {
   flex: 1;
   min-height: 0;

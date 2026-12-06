@@ -21,6 +21,87 @@
       ]);
     }
 
+    /**
+     * A file in the working-changes pane, as VS Code's Source Control menu for one: open its diff,
+     * the file, its committed version; stage or unstage it; discard (confirmed by the host);
+     * .gitignore; then where the file lives and its paths. `f` is a row:
+     * { path, status, orig, group } — `group` is the list git shows it in, which decides the actions.
+     */
+    function forWorkFile(f, x, y) {
+      var group = f.group;
+      var untracked = group === "untracked";
+      var conflicted = group === "conflicted";
+      // A file that is only new has no committed side, so no diff and no HEAD version.
+      var items = [{ label: UI.openFileTitle || "Open file", run: function () { post("openWorkFile", { path: f.path }); } }];
+      if (!untracked) {
+        items.unshift({ label: UI.ctxOpenChanges || "Open Changes", run: function () { post("openWorkDiff", { path: f.path, group: group }); } });
+        items.push({ label: UI.ctxOpenFileHead || "Open File (HEAD)", run: function () { post("openWorkFileHead", { path: f.path, oldPath: f.orig || "" }); } });
+      }
+      items.push("-");
+      if (group === "staged") {
+        items.push({ label: UI.ctxUnstageChanges || "Unstage Changes", run: function () { post("workUnstage", { paths: [f.path] }); } });
+        items.push({ label: UI.workDiscardFile || "Discard changes", danger: true, run: function () { post("workDiscardFile", { path: f.path, group: group }); } });
+      } else {
+        // Staging a conflicted file is how git marks it resolved, as in Source Control.
+        items.push({ label: UI.ctxStageChanges || "Stage Changes", run: function () { post("workStage", { paths: [f.path] }); } });
+        if (!conflicted) {
+          items.push({
+            label: untracked ? (UI.workDeleteFile || "Delete file") : (UI.workDiscardFile || "Discard changes"),
+            danger: true,
+            run: function () { post("workDiscardFile", { path: f.path, group: group }); },
+          });
+        }
+      }
+      // Only a file git does not track can be ignored; for the others the line would do nothing.
+      if (untracked || f.status === "A") {
+        items.push("-", { label: UI.ctxAddToGitignore || "Add to .gitignore", run: function () { post("workAddToGitignore", { path: f.path, folder: false }); } });
+      }
+      items.push(
+        "-",
+        { label: UI.ctxRevealInOs || "Reveal in File Explorer", run: function () { post("revealWorkFileInExplorer", { path: f.path }); } },
+        { label: UI.ctxRevealInExplorer || "Reveal in Explorer View", run: function () { post("revealWorkFile", { path: f.path }); } },
+        "-",
+        { label: UI.ctxCopyPath || "Copy Path", run: function () { post("copyWorkPath", { path: f.path, folder: false }); } },
+        { label: UI.ctxCopyRelativePath || "Copy Relative Path", run: copy(f.path) }
+      );
+      show(x, y, items);
+    }
+
+    /**
+     * A folder row: the same actions over every file under it. Stage / unstage send the paths in one
+     * call; discard goes through the host's one confirmation for the lot (workDiscardFiles). The
+     * folder itself is what .gitignore and the two reveals act on. `entries` are the files under it.
+     */
+    function forWorkFolder(folderPath, group, entries, x, y) {
+      var paths = entries.map(function (f) { return f.path; });
+      var conflicted = group === "conflicted";
+      var items = group === "staged"
+        ? [{ label: UI.ctxUnstageFolder || "Unstage Folder", run: function () { post("workUnstage", { paths: paths }); } }]
+        : [{ label: UI.ctxStageFolder || "Stage Folder", run: function () { post("workStage", { paths: paths }); } }];
+      if (!conflicted) {
+        items.push({
+          label: UI.ctxDiscardFolder || "Discard Changes in Folder",
+          danger: true,
+          run: function () {
+            post("workDiscardFiles", { items: entries.map(function (f) { return { path: f.path, group: f.group }; }) });
+          },
+        });
+      }
+      // A folder's line ends with a slash, so the whole folder is ignored, not a file of that name.
+      if (group === "unstaged" && entries.every(function (f) { return f.group === "untracked"; })) {
+        items.push("-", { label: UI.ctxAddToGitignore || "Add to .gitignore", run: function () { post("workAddToGitignore", { path: folderPath, folder: true }); } });
+      }
+      items.push(
+        "-",
+        { label: UI.ctxRevealInOs || "Reveal in File Explorer", run: function () { post("revealWorkFileInExplorer", { path: folderPath, folder: true }); } },
+        { label: UI.ctxRevealInExplorer || "Reveal in Explorer View", run: function () { post("revealWorkFile", { path: folderPath, folder: true }); } },
+        "-",
+        { label: UI.ctxCopyPath || "Copy Path", run: function () { post("copyWorkPath", { path: folderPath, folder: true }); } },
+        { label: UI.ctxCopyRelativePath || "Copy Relative Path", run: copy(folderPath) }
+      );
+      show(x, y, items);
+    }
+
     function commitAction(action, hash) {
       return function () { post("commitAction", { action: action, hash: hash }); };
     }
@@ -124,6 +205,14 @@
       ]);
     }
 
-    return { forWorking: forWorking, forCommit: forCommit, forLocalBranch: forLocalBranch, forRemoteBranch: forRemoteBranch, forStash: forStash };
+    return {
+      forWorking: forWorking,
+      forWorkFile: forWorkFile,
+      forWorkFolder: forWorkFolder,
+      forCommit: forCommit,
+      forLocalBranch: forLocalBranch,
+      forRemoteBranch: forRemoteBranch,
+      forStash: forStash,
+    };
   };
 })(window.GV = window.GV || {});

@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.15.0
+
+### Added
+
+- **Right-click a file in the working-changes pane** for its own menu, as Source Control has:
+  **Open Changes**, **Open file**, **Open File (HEAD)**, **Stage** / **Unstage Changes**,
+  **Discard changes** (**Delete file** for an untracked one), **Add to .gitignore**, **Reveal in
+  File Explorer** / **Reveal in Explorer View**, and **Copy Path** / **Copy Relative Path**. A
+  conflicted file offers **Stage Changes** — git's way of marking it resolved — and no discard;
+  a file that is already tracked is not offered .gitignore, where the line would change nothing.
+  <kbd>Shift</kbd>+<kbd>F10</kbd> opens the same menu from the keyboard.
+- **Right-click a folder** in the pane for the same actions over every file under it: **Stage** /
+  **Unstage Folder**, **Discard Changes in Folder** with one confirmation for the lot,
+  **Add to .gitignore** (offered when the folder holds only new files), reveal and copy. The
+  .gitignore line ends with a slash, so the folder is ignored rather than a file of that name.
+- **Add to .gitignore** writes the line to the nearest `.gitignore` above the path — its own
+  folder's when there is one, otherwise the repository's, which is created — as Source Control
+  does, escaping `*`, `?`, `[`, a leading `!` or `#` and backslashes so the entry stays one name.
+  A short notice in the pane says which file got the line.
+
 ## 1.14.0
 
 ### Changed

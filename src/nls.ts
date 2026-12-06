@@ -121,6 +121,18 @@ export type CommitGraphWebviewUi = {
   publishTitle: string;
   fetchTitle: string;
   aheadBehindTitle: string;
+  ctxOpenChanges: string;
+  ctxOpenFileHead: string;
+  ctxStageChanges: string;
+  ctxUnstageChanges: string;
+  ctxAddToGitignore: string;
+  ctxRevealInExplorer: string;
+  ctxRevealInOs: string;
+  ctxCopyPath: string;
+  ctxCopyRelativePath: string;
+  ctxDiscardFolder: string;
+  ctxStageFolder: string;
+  ctxUnstageFolder: string;
 };
 
 /** Localized strings for the commit graph webview. */
@@ -247,6 +259,18 @@ export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
     publishTitle: vscode.l10n.t("Publish branch (set upstream to origin)"),
     fetchTitle: vscode.l10n.t("Fetch all remotes"),
     aheadBehindTitle: vscode.l10n.t("Commits ahead / behind upstream"),
+    ctxOpenChanges: vscode.l10n.t("Open Changes"),
+    ctxOpenFileHead: vscode.l10n.t("Open File (HEAD)"),
+    ctxStageChanges: vscode.l10n.t("Stage Changes"),
+    ctxUnstageChanges: vscode.l10n.t("Unstage Changes"),
+    ctxAddToGitignore: vscode.l10n.t("Add to .gitignore"),
+    ctxRevealInExplorer: vscode.l10n.t("Reveal in Explorer View"),
+    ctxRevealInOs: vscode.l10n.t("Reveal in File Explorer"),
+    ctxCopyPath: vscode.l10n.t("Copy Path"),
+    ctxCopyRelativePath: vscode.l10n.t("Copy Relative Path"),
+    ctxDiscardFolder: vscode.l10n.t("Discard Changes in Folder"),
+    ctxStageFolder: vscode.l10n.t("Stage Folder"),
+    ctxUnstageFolder: vscode.l10n.t("Unstage Folder"),
   };
 }
 

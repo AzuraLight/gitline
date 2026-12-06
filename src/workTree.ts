@@ -260,11 +260,66 @@ function removeCopy(cwd: string, file: string): void {
   }
 }
 
-async function pathInHead(cwd: string, file: string): Promise<boolean> {
+/** True when `file` (a repository-relative path) is in HEAD: a file new in the working tree is not. */
+export async function pathInHead(cwd: string, file: string): Promise<boolean> {
   try {
     await runGitCommand(cwd, ["cat-file", "-e", `HEAD:${file}`]);
     return true;
   } catch {
     return false;
   }
+}
+
+const GITIGNORE = ".gitignore";
+
+/**
+ * One path as a .gitignore line: the name itself, never a pattern. `\`, `*`, `?` and `[` are
+ * escaped, a leading `!` or `#` would read as an exclusion / comment, and a folder keeps its
+ * trailing slash.
+ */
+export function gitignorePattern(rel: string, isFolder: boolean): string {
+  let s = rel.replace(/\\/g, "\\\\");
+  if (/^[!#]/.test(s)) s = "\\" + s;
+  s = s.replace(/([*?[])/g, "\\$1");
+  return isFolder ? `${s}/` : s;
+}
+
+/**
+ * Adds a working-tree path to the .gitignore that governs it — the nearest one in its parent
+ * folders, otherwise the repository's own (created when there is none) — and answers which file got
+ * the line and how it reads there ("api/" in "src/.gitignore" for src/api/x.ts). The path's own
+ * folder is not searched: a .gitignore inside a folder cannot ignore that folder itself. A line
+ * already there is left alone, and a path outside the repository is refused — the pattern would be
+ * meaningless here.
+ */
+export async function addToGitignore(
+  cwd: string,
+  rel: string,
+  isFolder: boolean,
+): Promise<{ file: string; pattern: string }> {
+  const clean = rel.replace(/^\/+|\/+$/g, "");
+  if (!clean || clean.split("/").includes("..")) throw new Error("not inside the repository");
+  let base = clean.includes("/") ? clean.slice(0, clean.lastIndexOf("/")) : "";
+  let file = path.join(cwd, GITIGNORE);
+  for (;;) {
+    const candidate = base ? path.join(cwd, ...base.split("/"), GITIGNORE) : path.join(cwd, GITIGNORE);
+    if (fs.existsSync(candidate)) {
+      file = candidate;
+      break;
+    }
+    if (!base) break;
+    base = base.includes("/") ? base.slice(0, base.lastIndexOf("/")) : "";
+  }
+  const pattern = gitignorePattern(base ? clean.slice(base.length + 1) : clean, isFolder);
+  let text = "";
+  try {
+    text = fs.readFileSync(file, "utf8");
+  } catch {
+    // no .gitignore there yet: the line below creates it
+  }
+  if (!text.split(/\r?\n/).some((line) => line.trim() === pattern)) {
+    const sep = text && !text.endsWith("\n") ? "\n" : "";
+    fs.appendFileSync(file, `${sep}${pattern}\n`, "utf8");
+  }
+  return { file, pattern };
 }

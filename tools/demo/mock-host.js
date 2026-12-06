@@ -279,6 +279,14 @@
     },
     openWorkDiff: function () {},
     openWorkFile: function () {},
+    openWorkFileHead: function () {},
+    revealWorkFile: function () {},
+    revealWorkFileInExplorer: function () {},
+    copyWorkPath: function () {},
+    // "Add to .gitignore": the demo just confirms, as the host does after writing the line.
+    workAddToGitignore: function (m) {
+      reply({ type: "workNotice", message: "Added " + m.path + (m.folder ? "/" : "") + " to .gitignore." });
+    },
     workStash: function () {},
     workDiscardAll: function () {},
     workClean: function () {},

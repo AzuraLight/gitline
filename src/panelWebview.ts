@@ -1125,7 +1125,7 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
             void dispatchSyncOp(webview, msg.op);
             return;
           }
-          if (typeof msg?.type === "string" && (msg.type.startsWith("work") || msg.type === "requestWorkFiles" || msg.type === "requestAmendMessage" || msg.type === "openWorkDiff" || msg.type === "openWorkFile")) {
+          if (typeof msg?.type === "string" && (msg.type.startsWith("work") || msg.type === "requestWorkFiles" || msg.type === "requestAmendMessage" || msg.type === "openWorkDiff" || msg.type === "openWorkFile" || msg.type === "openWorkFileHead" || msg.type === "revealWorkFile" || msg.type === "revealWorkFileInExplorer" || msg.type === "copyWorkPath")) {
             const root = await getActiveRepoRoot();
             if (root) await handleWorkMessage(root, msg as WorkMessage, (m) => void webview.postMessage(m), confirm);
             return;

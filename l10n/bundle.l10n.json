@@ -237,5 +237,19 @@
   "This commit is not on any remote-tracking branch yet. It may not be pushed — open it in the browser anyway?": "This commit is not on any remote-tracking branch yet. It may not be pushed — open it in the browser anyway?",
   "Open Anyway": "Open Anyway",
   "Branch {0} has no matching branch on {1} yet. It may not be pushed — open it in the browser anyway?": "Branch {0} has no matching branch on {1} yet. It may not be pushed — open it in the browser anyway?",
-  "Gitline: Could not open the browser: {0}": "Gitline: Could not open the browser: {0}"
+  "Gitline: Could not open the browser: {0}": "Gitline: Could not open the browser: {0}",
+  "Open Changes": "Open Changes",
+  "Open File (HEAD)": "Open File (HEAD)",
+  "Stage Changes": "Stage Changes",
+  "Unstage Changes": "Unstage Changes",
+  "Add to .gitignore": "Add to .gitignore",
+  "Reveal in Explorer View": "Reveal in Explorer View",
+  "Reveal in File Explorer": "Reveal in File Explorer",
+  "Copy Path": "Copy Path",
+  "Copy Relative Path": "Copy Relative Path",
+  "Discard Changes in Folder": "Discard Changes in Folder",
+  "Stage Folder": "Stage Folder",
+  "Unstage Folder": "Unstage Folder",
+  "{0} is not in the last commit — there is no committed version to open.": "{0} is not in the last commit — there is no committed version to open.",
+  "Added {0} to {1}.": "Added {0} to {1}."
 }

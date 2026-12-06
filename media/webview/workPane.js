@@ -13,7 +13,7 @@
   var INDENT_PX = 16;    // one tree level: a folder row's twisty (10px) plus its gap (6px)
   var BASE_PAD_PX = 7;   // a root row's left padding, as in .gv-file-row
 
-  GV.createWorkPane = function (app, detailPane) {
+  GV.createWorkPane = function (app, detailPane, menus) {
     var UI = app.UI;
     var S = app.state;
     var draft = { message: "", amend: false, savedMessage: "" }; // savedMessage: typed text before Amend filled it
@@ -36,6 +36,7 @@
             "<button type=\"button\" class=\"gv-rebase-btn gv-rebase-btn--primary\" id=\"btn-work-commit\">" + u.esc(UI.workCommit || "Commit") + "</button>" +
           "</div>" +
           "<div id=\"work-error\" class=\"gv-work-error\" role=\"alert\" hidden></div>" +
+          "<div id=\"work-notice\" class=\"gv-work-notice\" role=\"status\" hidden></div>" +
         "</div>" +
         "<div id=\"work-groups\" class=\"gv-work-groups\"><p class=\"gv-detail-files-loading\">" + u.esc(UI.loading || "Loading…") + "</p></div>",
         false);
@@ -129,6 +130,20 @@
       if (!el) return;
       el.textContent = message || "";
       u.setHidden(el, !message);
+    }
+
+    /** A short confirmation that needs no action, e.g. "Added src/api/ to .gitignore." — it fades by itself. */
+    var noticeTimer = null;
+    function showNotice(message) {
+      var el = document.getElementById("work-notice");
+      if (!el) return;
+      el.textContent = message || "";
+      u.setHidden(el, !message);
+      if (noticeTimer) clearTimeout(noticeTimer);
+      noticeTimer = message ? setTimeout(function () {
+        noticeTimer = null;
+        if (document.getElementById("work-notice") === el) u.setHidden(el, true);
+      }, 4000) : null;
     }
 
     // ---- File groups ---------------------------------------------------------------------------
@@ -237,12 +252,20 @@
       li.appendChild(acts);
       function open() { app.post("openWorkDiff", { path: f.path, group: f.group }); }
       li.addEventListener("click", open);
+      li.addEventListener("contextmenu", function (ev) {
+        ev.preventDefault();
+        menus.forWorkFile(f, ev.clientX, ev.clientY);
+      });
       li.addEventListener("keydown", function (ev) {
         if (ev.target !== li) return; // a key on a row button is that button's
         if (ev.key === "Enter") { ev.preventDefault(); open(); }
         else if (ev.key === " " && f.group !== "conflicted") {
           ev.preventDefault();
           app.post(f.group === "staged" ? "workUnstage" : "workStage", { paths: [f.path] });
+        } else if (ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10")) {
+          ev.preventDefault();
+          var r = li.getBoundingClientRect();
+          menus.forWorkFile(f, r.left + 40, r.top + r.height);
         }
       });
       return li;
@@ -303,8 +326,18 @@
       row.appendChild(acts);
       function toggle() { setFolderOpen(row, row.getAttribute("aria-expanded") !== "true"); }
       row.addEventListener("click", toggle);
+      row.addEventListener("contextmenu", function (ev) {
+        ev.preventDefault();
+        menus.forWorkFolder(node.path, group.key, filesUnder(node), ev.clientX, ev.clientY);
+      });
       row.addEventListener("keydown", function (ev) {
         var open = row.getAttribute("aria-expanded") === "true";
+        if (ev.key === "ContextMenu" || (ev.shiftKey && ev.key === "F10")) {
+          ev.preventDefault();
+          var r = row.getBoundingClientRect();
+          menus.forWorkFolder(node.path, group.key, filesUnder(node), r.left + 40, r.top + r.height);
+          return;
+        }
         if (ev.key === "Enter" || ev.key === " ") toggle();
         else if (ev.key === "ArrowRight" && !open) setFolderOpen(row, true);
         else if (ev.key === "ArrowLeft" && open) setFolderOpen(row, false);
@@ -407,6 +440,9 @@
       error: function (message) {
         setBusy(false);
         if (isOpen()) showError(message);
+      },
+      notice: function (message) {
+        if (isOpen()) showNotice(message);
       },
       /** The answer to any write: the commit button may be used again. */
       settled: function () { setBusy(false); },

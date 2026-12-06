@@ -56,6 +56,7 @@ Gitline is a focused alternative to GitLens that puts a real Git graph in the bo
   - **Stage and unstage** files one by one (**+** / **−**, or Space), a whole group, or a whole folder — a folder row's **+** / **−** / **↺** acts on every file under it. Click a file for its diff — with the built-in Git extension you can stage selected lines there too — or hover its row and click the file icon at its right end to open the file itself, scrolled to its first uncommitted change.
   - **Amend last commit** fills in its message, and warns first when that commit is already pushed.
   - **Stash** with a message: all changes with untracked files, tracked files only, or just what is staged (Git 2.35+) — from the working-changes row's right-click menu.
+  - **Right-click a file** for its own menu, as in Source Control: **Open Changes**, **Open file**, **Open File (HEAD)**, **Stage** / **Unstage Changes**, **Discard changes** (or **Delete file** for a new one), **Add to .gitignore**, **Reveal in File Explorer** / **Reveal in Explorer View**, **Copy Path** / **Copy Relative Path**. **Right-click a folder** for the same over every file under it: **Stage** / **Unstage Folder**, **Discard Changes in Folder** (one confirmation), **Add to .gitignore** (the folder line, for new files only), reveal and copy. <kbd>Shift</kbd>+<kbd>F10</kbd> opens the row's menu from the keyboard.
   - **Discard** one file's changes, all changes to tracked files, or delete untracked files (ignored files are kept) — each after a confirmation that names what goes. A renamed file comes back under its old name; a file that is in no commit is called out as "delete".
   - **Source Control** is one click away from the row's right-click menu.
 
@@ -113,6 +114,8 @@ Off by default. Turn it on with the `gitline.inlineBlame.enabled` setting or **G
 | **Local branch** | Open branch in browser · Checkout · Merge / Rebase · Push · Force push (with lease) · Rename · Delete / Force delete · Copy name |
 | **Remote branch** | Open branch in browser · Create tracking branch · Fetch · Merge · Delete on remote · Copy name |
 | **Stash** | Apply · Pop · Drop · Copy ref |
+| **Working-changes file** | Open Changes · Open file · Open File (HEAD) · Stage / Unstage Changes · Discard changes (Delete file for a new one) · Add to .gitignore · Reveal in File Explorer / Explorer View · Copy Path / Relative Path |
+| **Working-changes folder** | Stage / Unstage Folder · Discard Changes in Folder · Add to .gitignore (new files only) · Reveal in File Explorer / Explorer View · Copy Path / Relative Path |
 
 Destructive actions show a modal confirmation. Branch/tag creation and rename prompt for the name. A new tag also asks for a message: type one for an **annotated tag**, or leave it empty for a lightweight one.
 
