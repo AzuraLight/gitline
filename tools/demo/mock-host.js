@@ -278,10 +278,23 @@
       reply({ type: "reloadNow" });
     },
     openWorkDiff: function () {},
+    openWorkFile: function () {},
     workStash: function () {},
     workDiscardAll: function () {},
     workClean: function () {},
     workDiscardFile: function () {},
+    // A folder's discard: the demo simply forgets those files, as git would after the write.
+    workDiscardFiles: function (m) {
+      var items = Array.isArray(m.items) ? m.items : [];
+      items.forEach(function (it) {
+        var path = it && it.path;
+        ["staged", "unstaged", "untracked"].forEach(function (g) {
+          work[g] = work[g].filter(function (f) { return f.path !== path; });
+        });
+      });
+      reply({ type: "workFiles", files: work, canStashStagedOnly: true });
+      reply({ type: "reloadNow" });
+    },
     // Interactive rebase: the commits after the picked one (oldest first) with their full messages.
     requestRebaseCommits: function (m) {
       var sha = String(m.base || "").replace(/\^$/, "");

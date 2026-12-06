@@ -51,7 +51,7 @@ export type CommitGraphWebviewUi = {
   clearFilterTitle: string;
   searchPlaceholder: string;
   searchClearTitle: string;
-  filesLabel: string;
+  openFileTitle: string;
   noFiles: string;
   openPatchShort: string;
   fileViewAsTree: string;
@@ -88,7 +88,6 @@ export type CommitGraphWebviewUi = {
   workConflicted: string;
   workStaged: string;
   workUnstaged: string;
-  workUntracked: string;
   workDeleteFile: string;
   workDiscardFile: string;
   workStageFile: string;
@@ -178,7 +177,7 @@ export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
     clearFilterTitle: vscode.l10n.t("Clear file filter"),
     searchPlaceholder: vscode.l10n.t("Search commits  ·  text · @author · sha"),
     searchClearTitle: vscode.l10n.t("Clear search"),
-    filesLabel: vscode.l10n.t("Files changed"),
+    openFileTitle: vscode.l10n.t("Open file"),
     noFiles: vscode.l10n.t("No files changed."),
     openPatchShort: vscode.l10n.t("Patch"),
     fileViewAsTree: vscode.l10n.t("View as tree"),
@@ -212,10 +211,9 @@ export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
     workAmend: vscode.l10n.t("Amend last commit"),
     workCommit: vscode.l10n.t("Commit"),
     workAmendButton: vscode.l10n.t("Amend"),
-    workConflicted: vscode.l10n.t("Merge conflicts"),
-    workStaged: vscode.l10n.t("Staged"),
+    workConflicted: vscode.l10n.t("Merge Changes"),
+    workStaged: vscode.l10n.t("Staged Changes"),
     workUnstaged: vscode.l10n.t("Changes"),
-    workUntracked: vscode.l10n.t("Untracked"),
     workDeleteFile: vscode.l10n.t("Delete file"),
     workDiscardFile: vscode.l10n.t("Discard changes"),
     workStageFile: vscode.l10n.t("Stage"),

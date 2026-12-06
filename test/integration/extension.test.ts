@@ -177,6 +177,41 @@ describe("Gitline in VS Code", function () {
     }
   });
 
+  it("a folder's discard (workDiscardFiles) uses each file's own group and touches nothing else", async () => {
+    const api = vscode.extensions.getExtension<GitlineExports>(EXTENSION_ID)!.exports;
+    const repo = new TempRepo();
+    try {
+      repo.write("dir/keep.txt", "keep\n");
+      repo.write("dir/edit.txt", "1\n");
+      repo.commitAll("base");
+      repo.write("dir/edit.txt", "2\n");
+      repo.write("dir/new.txt", "new\n");
+      repo.write("other.txt", "stay\n");
+      // The folder's entries carry the group git lists each in: modified vs untracked.
+      const posts = await api.workMessage(repo.root, {
+        type: "workDiscardFiles",
+        items: [
+          { path: "dir/edit.txt", group: "unstaged" },
+          { path: "dir/new.txt", group: "untracked" },
+          { path: "other.txt", group: "untracked" }, // listed, but stays: not passed in
+          { path: "../outside.txt", group: "untracked" },
+          { path: "dir/keep.txt", group: "conflicted" }, // never discardable, skipped
+        ],
+      }, true);
+      assert.ok(Array.isArray(posts), "answers with the usual messages");
+      const types = posts.map((m) => m.type);
+      assert.ok(types.includes("workFiles"), JSON.stringify(types));
+      const files = (await api.workMessage(repo.root, { type: "requestWorkFiles" }, true))[0].files as Record<string, Array<{ path: string }>>;
+      assert.deepStrictEqual(files.unstaged.map((f) => f.path), ["other.txt"], "only other.txt is left: dir was discarded");
+      assert.deepStrictEqual(files.untracked, []);
+      assert.strictEqual(fs.readFileSync(path.join(repo.root, "dir/edit.txt"), "utf8"), "1\n", "restored to HEAD");
+      assert.ok(!fs.existsSync(path.join(repo.root, "dir/new.txt")), "the untracked file is gone");
+      assert.ok(fs.existsSync(path.join(repo.root, "other.txt")), "a file not passed in is untouched");
+    } finally {
+      try { repo.dispose(); } catch { /* Windows may still hold a handle */ }
+    }
+  });
+
   it("1.10.0 commit-graph suggestion: the real notification flow — create, cancel, don't ask again, setting off", async () => {
     const api = vscode.extensions.getExtension<GitlineExports>(EXTENSION_ID)!.exports;
     const win = vscode.window as unknown as Record<string, unknown>;

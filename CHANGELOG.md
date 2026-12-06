@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.14.0
+
+### Changed
+
+- **The working-changes pane follows Source Control.** Its own header (title, Stash, Source
+  Control) is gone: the commit message box starts as one line and grows with the text (its
+  scrollbar is hidden past the point where it scrolls), and the files are only **Staged Changes**
+  and **Changes** — untracked files are listed in Changes as new ones. Both groups are folder
+  trees in one scrolling list, without per-row dividers or per-folder counts, with click / Enter /
+  Space / ← / → opening and closing folders; Stash and Source Control stay in the
+  working-changes row's right-click menu.
+- **The commit view's "Files changed" bar is gone.** The list/tree toggle and **Patch** moved into
+  the header, next to the author and date, so the files start right under the commit.
+
+### Added
+
+- **Stage a whole folder**: every folder row carries **+** (or **−** in Staged Changes) and acts on
+  the files under it — and now also the row's **↺**, which discards the whole folder after one
+  confirmation, each file in the group git lists it in.
+- **Open a file without leaving the working-changes pane**: each of its file rows has a file icon
+  in its action group, shown on hover, that opens that file in the working tree scrolled to its
+  first uncommitted change, while the row itself still opens the diff.
+
 ## 1.13.0
 
 ### Changed

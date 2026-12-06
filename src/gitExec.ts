@@ -835,6 +835,36 @@ export async function readCommitShow(repoRoot: string, sha: string): Promise<str
   });
 }
 
+/**
+ * The first line a `-U0` diff changes on its new side — where the working tree's file icon scrolls
+ * to. Hunk headers are `@@ -old,len +new,len @@`; the earliest hunk wins. 1 when there is no hunk
+ * or it starts at line 0 (a new or emptied file).
+ */
+export function parseFirstChangedLine(diff: string): number {
+  let first = 0;
+  for (const m of diff.matchAll(/^@@ -[^@\n]* \+(\d+)(?:,\d+)? @@/gm)) {
+    const line = Number(m[1]);
+    if (line > 0 && (!first || line < first)) first = line;
+  }
+  return first || 1;
+}
+
+/** A path git reads as a name, never as a pattern. */
+function literalPath(repoPath: string): string {
+  return `:(literal)${repoPath}`;
+}
+
+/** Where the working copy of `repoPath` first differs from HEAD (staged or not); 1 when untracked. */
+export async function firstChangedLineInWorkTree(cwd: string, repoPath: string): Promise<number> {
+  const out = await tryGit(
+    cwd,
+    ["diff", "-U0", "--no-color", "--no-ext-diff", "HEAD", "--", literalPath(repoPath)],
+    undefined,
+    8 * 1024 * 1024,
+  );
+  return out === null ? 1 : parseFirstChangedLine(out);
+}
+
 /** Combined diff for the Compare patch tab (`git diff --stat -p a b`). */
 export async function readCompareShow(repoRoot: string, a: string, b: string): Promise<string> {
   return execGit(repoRoot, ["diff", "--no-color", "--stat", "--patch", "-M", a, b], {

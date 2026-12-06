@@ -2,6 +2,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { commitFileUri } from "./commitShowProvider";
 import { errorMessage } from "./errors";
+import { firstChangedLineInWorkTree } from "./gitExec";
 import {
   canStashStagedOnly,
   cleanUntracked,
@@ -20,6 +21,7 @@ import {
   stashPush,
   unstagePaths,
   untrackedToClean,
+  type DiscardPlan,
   type WorkGroup,
 } from "./workTree";
 
@@ -32,7 +34,7 @@ import {
 
 export const WORK_WRITE_MESSAGES = [
   "workStage", "workUnstage", "workStageAll", "workUnstageAll", "workCommit",
-  "workStash", "workDiscardAll", "workClean", "workDiscardFile",
+  "workStash", "workDiscardAll", "workClean", "workDiscardFile", "workDiscardFiles",
 ] as const;
 
 export type WorkMessage = {
@@ -42,6 +44,7 @@ export type WorkMessage = {
   group?: unknown;
   message?: unknown;
   amend?: unknown;
+  items?: unknown;
 };
 
 type Post = (m: unknown) => void;
@@ -143,8 +146,14 @@ async function handleWorkMessageNow(root: string, msg: WorkMessage, post: Post, 
     case "workDiscardFile":
       await discardFileFromPanel(root, msg, post, confirm);
       return true;
+    case "workDiscardFiles":
+      await discardFilesFromPanel(root, msg, post, confirm);
+      return true;
     case "openWorkDiff":
       await openWorkDiff(root, msg);
+      return true;
+    case "openWorkFile":
+      await openWorkFile(root, msg);
       return true;
     default:
       return false;
@@ -296,6 +305,50 @@ async function discardFileFromPanel(root: string, msg: WorkMessage, post: Post, 
   await afterWrite(root, post);
 }
 
+/**
+ * Discard a whole folder from the pane: each file with the group git lists it in (a folder in
+ * "Changes" holds modified and untracked files, and the two discard differently). One confirmation
+ * for the lot, then one git call per file — the paths come from the webview, so only what git
+ * still lists here is touched, and a stale entry is skipped rather than guessed at.
+ */
+async function discardFilesFromPanel(root: string, msg: WorkMessage, post: Post, confirm: Confirm): Promise<void> {
+  const raw = Array.isArray(msg.items) ? msg.items : [];
+  const wanted: { path: string; group: WorkGroup }[] = [];
+  for (const item of raw) {
+    const it = item as { path?: unknown; group?: unknown };
+    if (typeof it?.path === "string" && isGroup(it.group) && it.group !== "conflicted") {
+      wanted.push({ path: it.path, group: it.group });
+    }
+  }
+  const files = await readWorkingFiles(root);
+  const plans: { path: string; group: WorkGroup; plan: DiscardPlan }[] = [];
+  for (const w of wanted) {
+    if (!files[w.group].some((f) => f.path === w.path)) continue;
+    const plan = await planDiscard(root, w.path, w.group);
+    if (plan) plans.push({ path: w.path, group: w.group, plan });
+  }
+  if (!plans.length) {
+    await afterWrite(root, post); // nothing of it is left: show the current list
+    return;
+  }
+  const shown = plans.slice(0, 8).map((p) => p.path).join("\n") + (plans.length > 8 ? `\n… +${plans.length - 8}` : "");
+  const text = vscode.l10n.t(
+    "Discard changes to {0} file(s)? This cannot be undone. Untracked and new files among them are deleted.\n\n{1}",
+    String(plans.length),
+    shown,
+  );
+  if (!(await confirm(text, true))) return;
+  for (const p of plans) {
+    try {
+      await discardFile(root, p.path, p.group);
+    } catch (e: unknown) {
+      post({ type: "workError", message: friendly(errorMessage(e)) });
+      break;
+    }
+  }
+  await afterWrite(root, post);
+}
+
 type GitApi = { toGitUri(uri: vscode.Uri, ref: string): vscode.Uri };
 
 /** The built-in Git extension's API when it is there: its URIs let VS Code stage selected lines from the diff. */
@@ -332,6 +385,30 @@ async function openWorkDiff(root: string, msg: WorkMessage): Promise<void> {
     } else {
       await vscode.commands.executeCommand("vscode.diff", index, abs, vscode.l10n.t("{0} (Working Tree)", title), { preview: true });
     }
+  } catch (e: unknown) {
+    void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+  }
+}
+
+/**
+ * The file icon on a working-changes row: opens the file in the working tree — the one the diff
+ * would compare against, not the diff — scrolled to its first uncommitted change. Only a path git
+ * lists for this repository is opened.
+ */
+async function openWorkFile(root: string, msg: WorkMessage): Promise<void> {
+  const [file] = await knownPaths(root, [msg.path]);
+  if (!file) return;
+  try {
+    const abs = vscode.Uri.file(path.join(root, file));
+    const doc = await vscode.workspace.openTextDocument(abs);
+    const line = await firstChangedLineInWorkTree(root, file);
+    const row = Math.min(Math.max(line - 1, 0), Math.max(doc.lineCount - 1, 0));
+    const pos = new vscode.Position(row, 0);
+    const editor = await vscode.window.showTextDocument(doc, {
+      preview: true,
+      selection: new vscode.Range(pos, pos),
+    });
+    editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.InCenterIfOutsideViewport);
   } catch (e: unknown) {
     void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
   }

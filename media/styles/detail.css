@@ -29,6 +29,15 @@
   background: color-mix(in srgb, var(--gv-surface-1) 50%, var(--gv-surface-0));
 }
 
+/* The buttons ride at the right end of the meta line, level with the author and date. */
+.gv-shell .gv-detail-head2__actions {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .gv-shell .gv-detail-subject2 {
   font-size: 0.96em;
   font-weight: 600;
@@ -44,6 +53,16 @@
   gap: 4px 10px;
   font-size: 0.8em;
   color: var(--gv-muted);
+}
+
+/* The meta line can get narrow: the hash, author and date must not push the buttons out. */
+.gv-shell .gv-detail-sub > .gv-hash,
+.gv-shell .gv-detail-sub > .gv-author,
+.gv-shell .gv-detail-sub > .gv-time {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .gv-shell .gv-detail-files-head {
@@ -101,7 +120,7 @@
   gap: 6px;
   padding: 3px 10px 3px 7px;
   cursor: pointer;
-  border-bottom: 1px solid color-mix(in srgb, var(--gv-line) 55%, transparent);
+  /* No divider per row: the tree's indentation already says where a row belongs. */
   transition: background 0.08s ease;
 }
 
@@ -227,7 +246,6 @@
   cursor: pointer;
   user-select: none;
   font-size: 0.84em;
-  border-bottom: 1px solid color-mix(in srgb, var(--gv-line) 55%, transparent);
 }
 
 .gv-shell .gv-tree-folder:hover {
@@ -263,6 +281,8 @@
   font-weight: 600;
 }
 
+/* A folder's size badge, in the commit view's file tree (the working-changes pane leaves it out:
+   its group header already says how many files there are). */
 .gv-shell .gv-tree-count {
   flex-shrink: 0;
   min-width: 18px;
@@ -280,28 +300,38 @@
 
 /* --- Working changes (1.9.0): commit box, file groups with stage / unstage / discard --- */
 
-.gv-shell .gv-work-tools {
-  display: flex;
-  gap: 6px;
-}
-
 .gv-shell .gv-work-commit {
+  flex-shrink: 0;
   padding: 6px 10px 8px;
   border-bottom: 1px solid var(--gv-line);
 }
 
+/* One line to start with, grown by its text (workPane.js growMessage) — VS Code's commit box.
+   Past 40vh it still scrolls, but without a visible bar: the box's own height already says
+   there is more, and the bar took a lane of its width in a narrow panel. */
 .gv-shell .gv-work-message {
+  display: block;
   width: 100%;
   box-sizing: border-box;
-  min-height: 3em;
-  resize: vertical;
+  height: auto;
+  min-height: 1.6em;
+  max-height: 40vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  resize: none;
   padding: 4px 6px;
   font: inherit;
   font-size: 0.9em;
+  line-height: 1.4;
   color: var(--vscode-input-foreground);
   background: var(--vscode-input-background);
   border: 1px solid var(--vscode-input-border, transparent);
   border-radius: 3px;
+}
+
+.gv-shell .gv-work-message::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 .gv-shell .gv-work-message:focus {
@@ -345,6 +375,18 @@
   display: none;
 }
 
+.gv-shell .gv-work-groups {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* The list scrolls as a whole (all groups in one scrollbar), as in Source Control. */
+.gv-shell .gv-work-group > .gv-detail-files {
+  flex: none;
+  overflow: visible;
+}
+
 .gv-shell .gv-work-group + .gv-work-group {
   margin-top: 4px;
 }
@@ -368,12 +410,18 @@
 }
 
 /* Row actions show on hover / focus, like VS Code's Source Control list. */
-.gv-shell .gv-work-file .gv-work-acts {
+.gv-shell .gv-work-file .gv-work-acts,
+.gv-shell .gv-tree-folder .gv-work-acts {
   visibility: hidden;
 }
 
+/* The open-file icon is the row's first cell and shares that reveal; the rest of the actions
+   (stage, discard) are in .gv-work-acts. */
 .gv-shell .gv-work-file:hover .gv-work-acts,
-.gv-shell .gv-work-file:focus-within .gv-work-acts {
+.gv-shell .gv-work-file:focus-within .gv-work-acts,
+.gv-shell .gv-tree-folder:hover .gv-work-acts,
+.gv-shell .gv-tree-folder:focus-within .gv-work-acts,
+.gv-shell .gv-tree-folder:focus .gv-work-acts {
   visibility: visible;
 }
 
@@ -404,6 +452,22 @@
   color: var(--vscode-errorForeground, #f14c4c);
 }
 
+/* The open-file icon leads the row's actions (which show on hover), sized like the badge glyphs
+   and muted so the name stays the loudest thing in the row. */
+.gv-shell .gv-work-act.gv-work-act--open {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gv-muted);
+}
+
+.gv-shell .gv-work-file:hover .gv-work-act--open,
+.gv-shell .gv-work-file:focus-within .gv-work-act--open {
+  color: var(--vscode-foreground);
+}
+
 .gv-shell .gv-work-path {
   display: flex;
   align-items: baseline;
@@ -412,17 +476,8 @@
 }
 
 .gv-shell .gv-work-path__name {
-  flex-shrink: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.gv-shell .gv-work-path__dir {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.88em;
-  color: var(--gv-muted);
 }

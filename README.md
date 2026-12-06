@@ -50,24 +50,25 @@ Gitline is a focused alternative to GitLens that puts a real Git graph in the bo
 
 ### Working tree and stashes
 
-- **Working changes** row at the top of the graph when there are uncommitted changes (`3 staged · 5 modified · 2 untracked`). Click it to work with them right in the panel:
-  - **Stage and unstage** files one by one (**+** / **−**, or Space) or a whole group; click a file for its diff — with the built-in Git extension you can stage selected lines there too.
-  - **Commit** with a message (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd>). Nothing staged? Gitline offers to commit everything. A failing commit hook shows its output; the very first commit of a repository works too.
-  - **Amend last commit** — fills in its message, and warns first when that commit is already pushed.
-  - **Stash** with a message: all changes with untracked files, tracked files only, or just what is staged (Git 2.35+).
+- **Working changes** row at the top of the graph when there are uncommitted changes (`3 staged · 5 modified · 2 untracked`). Click it to work with them right in the panel — laid out like VS Code's own Source Control view:
+  - A **commit message box** that starts as one line and grows with what you type, then **Commit** (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Enter</kbd>) and **Amend last commit**. Nothing staged? Gitline offers to commit everything. A failing commit hook shows its output; the very first commit of a repository works too.
+  - Two groups, **Staged Changes** and **Changes** (untracked files are listed there as new ones), each a folder tree that scrolls as a whole and opens and closes with click, Enter / Space or ← / →.
+  - **Stage and unstage** files one by one (**+** / **−**, or Space), a whole group, or a whole folder — a folder row's **+** / **−** / **↺** acts on every file under it. Click a file for its diff — with the built-in Git extension you can stage selected lines there too — or hover its row and click the file icon at its right end to open the file itself, scrolled to its first uncommitted change.
+  - **Amend last commit** fills in its message, and warns first when that commit is already pushed.
+  - **Stash** with a message: all changes with untracked files, tracked files only, or just what is staged (Git 2.35+) — from the working-changes row's right-click menu.
   - **Discard** one file's changes, all changes to tracked files, or delete untracked files (ignored files are kept) — each after a confirmation that names what goes. A renamed file comes back under its old name; a file that is in no commit is called out as "delete".
-  - **Source Control** is one click away from the pane and from the row's right-click menu.
+  - **Source Control** is one click away from the row's right-click menu.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/images/work-light.png">
-  <img src="docs/images/work-dark.png" width="640" alt="The working changes pane: a commit message box with Commit and Amend last commit, then the staged, changed and untracked files with stage and discard buttons">
+  <img src="docs/images/work-dark.png" width="640" alt="The working changes pane: a one-line commit message box that grows with its text, with Commit and Amend last commit, then the Staged Changes and Changes trees with stage and discard buttons">
 </picture>
 
 - **Stashes** as their own rows. Click for the file list; right-click for **apply / pop / drop**.
 
 ### Click a commit
 
-- The details pane (to the right, or below the graph — `gitline.graph.detailsLocation`; `auto` puts it below in a narrow, tall panel) shows the **changed files** with status badge (`A` / `M` / `D` / `R` / `C`) and `+N −M` line counts.
+- The details pane (to the right, or below the graph — `gitline.graph.detailsLocation`; `auto` puts it below in a narrow, tall panel) shows the **changed files** with status badge (`A` / `M` / `D` / `R` / `C`) and `+N −M` line counts. The **List / Tree** toggle and **Patch** sit in the commit's header, next to the author and date, so the files start right under it.
 - Click a file → native VS Code diff editor, with rename-aware before/after paths.
 - "Patch" button opens the full `git show` as a tab.
 - **List / Tree toggle** — show the files as a folder tree. Single-child folders collapse into one row (`java/com/acme/shop/checkout`), each folder shows how many files changed under it, and folders open and close with click, Enter / Space or ← / →. The choice is remembered per workspace.

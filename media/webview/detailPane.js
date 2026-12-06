@@ -32,10 +32,13 @@
       setContent("<p class=\"gv-detail-hint\">" + u.esc(UI.detailHint || "") + "</p>", true);
     }
 
-    function header(subject, subHtml) {
+    /** The buttons sit at the right end of the meta line, under the subject, as in the annotated design. */
+    function header(subject, subHtml, actionsHtml) {
       return "<header class=\"gv-detail-head2\">" +
           "<div class=\"gv-detail-subject2\">" + subject + "</div>" +
-          "<div class=\"gv-detail-sub\">" + subHtml + "</div>" +
+          "<div class=\"gv-detail-sub\">" + subHtml +
+            (actionsHtml ? "<span class=\"gv-detail-head2__actions\">" + actionsHtml + "</span>" : "") +
+          "</div>" +
         "</header>";
     }
 
@@ -54,12 +57,9 @@
       "<rect x=\"1.5\" y=\"2.5\" width=\"8\" height=\"1.6\" rx=\".8\"/><rect x=\"5\" y=\"7.2\" width=\"9.5\" height=\"1.6\" rx=\".8\"/>" +
       "<rect x=\"5\" y=\"11.9\" width=\"9.5\" height=\"1.6\" rx=\".8\"/><rect x=\"2.6\" y=\"4\" width=\"1.4\" height=\"8.6\"/></svg>";
 
-    function filesSection(buttonHtml) {
-      return "<div class=\"gv-detail-files-head\">" +
-          "<span class=\"gv-detail-files-label\">" + u.esc(UI.filesLabel || "Files") + "</span>" +
-          "<span class=\"gv-detail-files-actions\">" + viewToggleHtml() + (buttonHtml || "") + "</span>" +
-        "</div>" +
-        "<ul class=\"gv-detail-files\" id=\"files-list\">" +
+    /** The files list on its own: the "Files changed" bar is gone, its buttons live in the header. */
+    function filesSection() {
+      return "<ul class=\"gv-detail-files\" id=\"files-list\">" +
           "<li class=\"gv-detail-files-loading\">" + u.esc(UI.loading || "Loading…") + "</li>" +
         "</ul>";
     }
@@ -86,8 +86,9 @@
         header(u.esc(c.subject),
           "<code class=\"gv-hash\">" + u.esc(c.hash.slice(0, 7)) + "</code>" +
           "<span class=\"gv-author\">" + u.esc(c.author) + "</span>" +
-          "<span class=\"gv-time\">" + u.esc(u.formatTimeFull(c.dateSec)) + "</span>") +
-        filesSection(patchButton("btn-show-patch", UI.openGitShow || "")),
+          "<span class=\"gv-time\">" + u.esc(u.formatTimeFull(c.dateSec)) + "</span>",
+          viewToggleHtml() + patchButton("btn-show-patch", UI.openGitShow || "")) +
+        filesSection(),
         false);
       onClick("btn-show-patch", function () { app.post("openCommitPatch", { hash: c.hash }); });
       S.currentHash = c.hash;
@@ -102,8 +103,9 @@
         header(u.esc(UI.comparingLabel || "Comparing") + " " + sa + " … " + sb,
           "<code class=\"gv-hash\">" + sa + "</code>" +
           "<span class=\"gv-author\">→</span>" +
-          "<code class=\"gv-hash\">" + sb + "</code>") +
-        filesSection(patchButton("btn-show-compare-patch")),
+          "<code class=\"gv-hash\">" + sb + "</code>",
+          viewToggleHtml() + patchButton("btn-show-compare-patch")) +
+        filesSection(),
         false);
       onClick("btn-show-compare-patch", function () { app.post("openComparePatch", { a: a, b: b }); });
     }
@@ -112,7 +114,8 @@
       setContent(
         header(u.esc(st.subject || "(stash)"),
           "<code class=\"gv-hash\">" + u.esc(st.ref) + "</code>" +
-          "<span class=\"gv-author\">on " + u.esc(st.parentShort || "") + "</span>") +
+          "<span class=\"gv-author\">on " + u.esc(st.parentShort || "") + "</span>",
+          viewToggleHtml()) +
         filesSection(),
         false);
     }

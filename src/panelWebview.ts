@@ -10,6 +10,7 @@ import {
   readCurrentBranchName,
   getRepoRoot,
   readFirstParent,
+  firstChangedLineInWorkTree,
   readRecentCommits,
   readOffHeadHashes,
   resolveRefSelection,
@@ -1080,6 +1081,7 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
           op?: string;
           root?: string;
           mode?: string;
+          from?: string;
           columns?: unknown;
           kind?: string;
           step?: string;
@@ -1123,7 +1125,7 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
             void dispatchSyncOp(webview, msg.op);
             return;
           }
-          if (typeof msg?.type === "string" && (msg.type.startsWith("work") || msg.type === "requestWorkFiles" || msg.type === "requestAmendMessage" || msg.type === "openWorkDiff")) {
+          if (typeof msg?.type === "string" && (msg.type.startsWith("work") || msg.type === "requestWorkFiles" || msg.type === "requestAmendMessage" || msg.type === "openWorkDiff" || msg.type === "openWorkFile")) {
             const root = await getActiveRepoRoot();
             if (root) await handleWorkMessage(root, msg as WorkMessage, (m) => void webview.postMessage(m), confirm);
             return;

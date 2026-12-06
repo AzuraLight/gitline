@@ -76,30 +76,37 @@ with sync_playwright() as p:
     page, errors = open_pane(b, longw, width=320, height=760)
     sw = page.evaluate("document.documentElement.scrollWidth")
     check("no horizontal scroll at 320px with long names", sw <= 320, sw)
-    name_box = page.locator(".gv-work-group--untracked .gv-work-path__name").bounding_box()
+    name_box = page.locator(".gv-work-group--unstaged .gv-work-path__name").bounding_box()
     check("file name starts inside the pane at 320px", name_box and name_box["x"] < 320, name_box)
-    check("full path in the tooltip", page.get_attribute(".gv-work-group--untracked .gv-work-path", "title").endswith(long_name))
+    check("full path in the tooltip", page.get_attribute(".gv-work-group--unstaged .gv-work-path", "title").endswith(long_name))
     check("no page errors (320px)", not errors, errors)
     page.close()
 
-    # 3. Keyboard: Tab order message → amend → commit → file rows; Space / Enter on rows.
+    # 3. Keyboard: Tab order message → amend → commit → group header → folder → its buttons → rows.
     page, errors = open_pane(b, None)
     page.focus("#work-message")
     page.fill("#work-message", "msg")
     order = [active(page)]
-    for _ in range(5):
+    for _ in range(12):
         page.keyboard.press("Tab")
         order.append(active(page))
-    # Screen order: the group's own "unstage all" button sits in its header, above its rows.
-    check("Tab: message → amend → commit → group button → first file row → its button",
+    # Screen order: a group's own "unstage all" / "stage all" button sits in its header, above the
+    # folders; a folder's own buttons come right after it, before the rows beneath.
+    check("Tab: message → amend → commit → group header → folder → its buttons",
           order[0] == "work-message" and order[1] == "work-amend" and order[2] == "btn-work-commit"
-          and "gv-work-act" in order[3] and order[4].startswith("row:") and "gv-work-act" in order[5], order)
+          and "gv-work-act" in order[3] and "gv-tree-folder" in order[4]
+          and "gv-work-act" in order[5] and "gv-work-act" in order[6], order)
+    check("Tab reaches the file rows after the folders",
+          any(o.startswith("row:") for o in order[7:]), order)
     first_unstaged = page.get_attribute(".gv-work-group--unstaged .gv-work-file >> nth=0", "data-path")
     page.focus(".gv-work-group--unstaged .gv-work-file >> nth=0")
     page.keyboard.press("Enter")
     d = sent(page, "openWorkDiff")
     check("Enter on a row opens its diff", d and d[-1]["path"] == first_unstaged, d)
     before = len(sent(page, "workStage"))
+    page.keyboard.press("Tab")  # onto the row's first action: the open-file icon
+    check("the row's first action stop is its open-file icon",
+          "gv-work-act--open" in active(page), active(page))
     page.keyboard.press("Tab")  # onto the row's discard button
     page.keyboard.press("Enter")
     check("Enter on the row's discard button discards (not a diff, not a stage)",
