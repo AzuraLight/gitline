@@ -336,6 +336,14 @@
 
     function openLayoutMenu() {
       if (!menu) return;
+      var repoMenu = $("repo-menu");
+      var repoBtn = $("repo-path");
+      if (repoMenu) repoMenu.hidden = true;
+      if (repoBtn) repoBtn.setAttribute("aria-expanded", "false");
+      var wtMenu = $("worktree-menu");
+      var wtBtn = $("worktree-btn");
+      if (wtMenu) wtMenu.hidden = true;
+      if (wtBtn) wtBtn.setAttribute("aria-expanded", "false");
       menu.hidden = false;
       if (menuBtn) menuBtn.setAttribute("aria-expanded", "true");
       updateLayoutChecks();

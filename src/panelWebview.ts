@@ -1,3 +1,4 @@
+import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { errorMessage } from "./errors";
@@ -23,6 +24,16 @@ import {
   revExists,
   type MergesMode,
 } from "./gitExec";
+import {
+  addWorktree,
+  lockWorktree,
+  pruneWorktrees,
+  readWorktrees,
+  removeWorktree,
+  suggestedWorktreePath,
+  unlockWorktree,
+} from "./gitWorktrees";
+import type { GitWorktreeEntry } from "./types";
 import { classifyRevs, defaultViewForRevs, normalizeRevs, revsForDefaultView } from "./viewSelection";
 import {
   createBranchFrom,
@@ -87,7 +98,9 @@ let shownRoot: string | null = null;
 /** Webview messages that change a repository: they must run where the graph on screen points. */
 const WRITE_MESSAGES = new Set([
   "runSync", "commitAction", "branchAction", "stashAction", "createBranchAt", "createTagAt", "renameBranch",
-  "requestRebaseCommits", "applyRebase", "pausedStep", ...WORK_WRITE_MESSAGES,
+  "requestRebaseCommits", "applyRebase", "pausedStep",
+  "createWorktree", "removeWorktree", "lockWorktree", "unlockWorktree", "pruneWorktrees",
+  ...WORK_WRITE_MESSAGES,
 ]);
 
 /**
@@ -253,6 +266,16 @@ export async function getActiveRepoRoot(): Promise<string | null> {
     const hit = all.find((r) => sameRepo(r, stored));
     if (hit) {
       return hit;
+    }
+    // 切换到的联动 worktree 可能不在工作区或最近仓库列表中，只要其仍在磁盘上且属于已知仓库即保留选中状态。
+    if (fs.existsSync(path.join(stored, ".git"))) {
+      for (const repo of all) {
+        const wts = await readWorktrees(repo).catch((): GitWorktreeEntry[] => []);
+        const wt = wts.find((w) => !w.bare && !w.prunable && sameRepo(w.path, stored));
+        if (wt) {
+          return wt.path;
+        }
+      }
     }
     // The picked repository is gone (deleted, moved, its recent entry cleared): forget it, so the
     // panel does not keep pointing at a folder that is not there.
@@ -501,6 +524,365 @@ async function selectRepoAndReload(webview: vscode.Webview, root: string): Promi
   webview.postMessage({ type: "reloadNow" });
 }
 
+// ---- Worktree 操作 -------------------------------------------------------------------------
+
+/** 向 webview 发送最新的 worktree 列表。 */
+async function sendWorktreeList(webview: vscode.Webview): Promise<void> {
+  const root = await getActiveRepoRoot();
+  if (!root) return;
+  const worktrees = await readWorktrees(root).catch((): GitWorktreeEntry[] => []);
+  void webview.postMessage({ type: "worktreeList", worktrees, selectedRepo: root });
+}
+
+/** 校验来自 webview 的路径确实属于当前仓库的 worktree，防止信任未经校验的路径。 */
+async function resolveRepoWorktree(
+  targetPath: string,
+): Promise<{ activeRoot: string; mainRoot: string; entry: GitWorktreeEntry; worktrees: GitWorktreeEntry[] } | null> {
+  const activeRoot = await getActiveRepoRoot();
+  if (!activeRoot) return null;
+  const worktrees = await readWorktrees(activeRoot).catch((): GitWorktreeEntry[] => []);
+  const entry = worktrees.find((w) => sameRepo(w.path, targetPath));
+  if (!entry) return null;
+  const mainRoot = worktrees.find((w) => w.isMain)?.path ?? activeRoot;
+  return { activeRoot, mainRoot, entry, worktrees };
+}
+
+/** 在 Gitline 面板中切换查看指定的 worktree。 */
+async function selectWorktreeAndReload(webview: vscode.Webview, targetPath: string): Promise<void> {
+  const resolved = await resolveRepoWorktree(targetPath);
+  if (!resolved || resolved.entry.bare || resolved.entry.prunable) return;
+  await extContext?.workspaceState.update(SELECTED_REPO_KEY, resolved.entry.path);
+  void webview.postMessage({ type: "reloadNow" });
+}
+
+/** 校验目标目录是否可用于创建新 worktree。 */
+function validateWorktreeTargetPath(raw: string): string | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return vscode.l10n.t("Enter a folder path.");
+  try {
+    const stat = fs.statSync(trimmed);
+    if (!stat.isDirectory()) {
+      return vscode.l10n.t("Folder “{0}” already exists and is not empty.", trimmed);
+    }
+    if (fs.readdirSync(trimmed).length > 0) {
+      return vscode.l10n.t("Folder “{0}” already exists and is not empty.", trimmed);
+    }
+  } catch {
+    // 路径尚不存在，允许 git worktree add 创建目录
+  }
+  return undefined;
+}
+
+/** 弹出带“浏览…”按钮的输入框，让用户输入或选择 worktree 存放目录。 */
+function promptWorktreeFolderPath(defaultPath: string): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const input = vscode.window.createInputBox();
+    let settled = false;
+    const finish = (val: string | undefined): void => {
+      if (settled) return;
+      settled = true;
+      input.dispose();
+      resolve(val);
+    };
+    const folderName = path.basename(defaultPath);
+    input.title = vscode.l10n.t("Create Worktree — Folder Path");
+    input.prompt = vscode.l10n.t("Enter the folder path for the new worktree");
+    input.value = defaultPath;
+    input.valueSelection = [Math.max(0, defaultPath.length - folderName.length), defaultPath.length];
+    input.ignoreFocusOut = true;
+    input.buttons = [{ iconPath: new vscode.ThemeIcon("folder-opened"), tooltip: vscode.l10n.t("Browse…") }];
+    input.onDidChangeValue((val) => {
+      input.validationMessage = validateWorktreeTargetPath(val);
+    });
+    input.onDidTriggerButton(async () => {
+      const base = input.value.trim() ? path.dirname(input.value.trim()) : path.dirname(defaultPath);
+      const picked = await vscode.window.showOpenDialog({
+        canSelectFolders: true,
+        canSelectFiles: false,
+        canSelectMany: false,
+        defaultUri: vscode.Uri.file(base),
+        title: vscode.l10n.t("Select Worktree Folder"),
+      });
+      const chosen = picked?.[0];
+      if (!chosen) return;
+      let isEmptyDir = false;
+      try {
+        isEmptyDir = fs.readdirSync(chosen.fsPath).length === 0;
+      } catch {
+        isEmptyDir = false;
+      }
+      input.value = isEmptyDir ? chosen.fsPath : path.join(chosen.fsPath, folderName);
+      input.validationMessage = validateWorktreeTargetPath(input.value);
+    });
+    input.onDidAccept(() => {
+      const err = validateWorktreeTargetPath(input.value);
+      if (err) {
+        input.validationMessage = err;
+        return;
+      }
+      finish(input.value.trim());
+    });
+    input.onDidHide(() => finish(undefined));
+    input.show();
+  });
+}
+
+type WorktreeBranchPick = vscode.QuickPickItem & {
+  mode: "new-branch" | "existing" | "remote" | "detach";
+  branch?: string;
+};
+
+/** 交互式创建 worktree（可供面板按钮、右键菜单与命令面板调用）。 */
+export async function promptCreateWorktree(webview?: vscode.Webview, initialRef?: string): Promise<void> {
+  const activeRoot = await getActiveRepoRoot();
+  if (!activeRoot) {
+    void vscode.window.showWarningMessage(vscode.l10n.t("Gitline: Could not find a Git repository."));
+    return;
+  }
+  const worktrees = await readWorktrees(activeRoot).catch((): GitWorktreeEntry[] => []);
+  const mainRoot = worktrees.find((w) => w.isMain)?.path ?? activeRoot;
+  const checkedOut = new Set(worktrees.map((w) => w.branch).filter((b): b is string => !!b));
+  const tree = await readBranchTreePayload(mainRoot);
+
+  const cleanRef = typeof initialRef === "string" ? initialRef.trim() : "";
+  const refToUse = cleanRef && isValidRefName(cleanRef) ? cleanRef : undefined;
+
+  const picks: WorktreeBranchPick[] = [];
+  if (refToUse) {
+    if (tree.locals.includes(refToUse) && !checkedOut.has(refToUse)) {
+      picks.push({
+        label: `$(git-branch) ${vscode.l10n.t("Checkout {0} in a new worktree", refToUse)}`,
+        mode: "existing",
+        branch: refToUse,
+      });
+    }
+    const shortRef = refToUse.length > 12 && /^[0-9a-f]{40}$/i.test(refToUse) ? refToUse.slice(0, 7) : refToUse;
+    picks.push({
+      label: `$(plus) ${vscode.l10n.t("Create a new branch from {0}", shortRef)}`,
+      mode: "new-branch",
+    });
+    picks.push({
+      label: `$(git-commit) ${vscode.l10n.t("Detached HEAD at {0}", shortRef)}`,
+      mode: "detach",
+    });
+  } else {
+    picks.push({
+      label: `$(plus) ${vscode.l10n.t("Create a new branch…")}`,
+      mode: "new-branch",
+    });
+    for (const b of tree.locals) {
+      if (checkedOut.has(b)) continue;
+      picks.push({
+        label: `$(git-branch) ${b}`,
+        description: vscode.l10n.t("Local"),
+        mode: "existing",
+        branch: b,
+      });
+    }
+    for (const g of tree.remotes) {
+      for (const rb of g.branches) {
+        const slash = rb.indexOf("/");
+        const localName = slash > 0 ? rb.slice(slash + 1) : rb;
+        if (tree.locals.includes(localName)) continue;
+        picks.push({
+          label: `$(cloud) ${rb}`,
+          description: vscode.l10n.t("Remote: {0}", g.remote),
+          mode: "remote",
+          branch: rb,
+        });
+      }
+    }
+    picks.push({
+      label: `$(git-commit) ${vscode.l10n.t("Detached HEAD")}`,
+      mode: "detach",
+    });
+  }
+
+  const chosen = await vscode.window.showQuickPick(picks, {
+    title: vscode.l10n.t("Create Worktree — Branch or Commit"),
+    matchOnDescription: true,
+    ignoreFocusOut: true,
+  });
+  if (!chosen) return;
+
+  let newBranch: string | undefined;
+  let branch: string | undefined;
+  let baseRef: string | undefined = refToUse;
+  let detach = false;
+  let suffixSeed = "worktree";
+
+  if (chosen.mode === "new-branch") {
+    const name = await vscode.window.showInputBox({
+      prompt: vscode.l10n.t("New branch name"),
+      placeHolder: vscode.l10n.t("e.g. feat/worktree-ui"),
+      ignoreFocusOut: true,
+      validateInput: (v) => {
+        if (!isValidRefName(v)) return vscode.l10n.t("Invalid branch name");
+        if (tree.locals.includes(v.trim())) return vscode.l10n.t("Branch “{0}” already exists.", v.trim());
+        return undefined;
+      },
+    });
+    if (!name) return;
+    newBranch = name.trim();
+    suffixSeed = newBranch;
+  } else if (chosen.mode === "existing") {
+    branch = chosen.branch;
+    suffixSeed = branch ?? "worktree";
+  } else if (chosen.mode === "remote") {
+    const rb = chosen.branch ?? "";
+    const slash = rb.indexOf("/");
+    newBranch = slash > 0 ? rb.slice(slash + 1) : rb;
+    baseRef = rb;
+    suffixSeed = newBranch;
+  } else {
+    detach = true;
+    suffixSeed = refToUse ? refToUse.slice(0, 7) : "detached";
+  }
+
+  const targetPath = await promptWorktreeFolderPath(suggestedWorktreePath(mainRoot, suffixSeed));
+  if (!targetPath) return;
+
+  const targetWebview = webview ?? panelViewRef?.webview;
+  try {
+    const createdPath = await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: vscode.l10n.t("Gitline: Creating worktree…") },
+      () => addWorktree(mainRoot, { targetPath, branch, newBranch, baseRef, detach }),
+    );
+    targetWebview?.postMessage({ type: "reloadNow" });
+    const switchBtn = vscode.l10n.t("Switch in Gitline");
+    const openWindowBtn = vscode.l10n.t("Open in New Window");
+    void vscode.window
+      .showInformationMessage(vscode.l10n.t("Created worktree at {0}.", createdPath), switchBtn, openWindowBtn)
+      .then((pick) => {
+        if (pick === switchBtn) {
+          void extContext?.workspaceState.update(SELECTED_REPO_KEY, createdPath).then(() => {
+            targetWebview?.postMessage({ type: "reloadNow" });
+          });
+        } else if (pick === openWindowBtn) {
+          void vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.file(createdPath), { forceNewWindow: true });
+        }
+      });
+  } catch (e: unknown) {
+    void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+  }
+}
+
+/** 删除指定的联动 worktree，若当前正在查看它则自动切回主 worktree。 */
+async function promptRemoveWorktree(webview: vscode.Webview, targetPath: string): Promise<void> {
+  const resolved = await resolveRepoWorktree(targetPath);
+  if (!resolved) {
+    void vscode.window.showWarningMessage(vscode.l10n.t("Worktree path is no longer valid."));
+    return;
+  }
+  const { activeRoot, mainRoot, entry } = resolved;
+  if (entry.isMain) {
+    void vscode.window.showWarningMessage(vscode.l10n.t("Cannot remove the main worktree."));
+    return;
+  }
+  const ask = entry.locked
+    ? vscode.l10n.t("Remove locked worktree at {0}? This will force removal.", entry.path)
+    : vscode.l10n.t("Remove worktree at {0}?", entry.path);
+  if (!(await confirm(ask, true))) return;
+
+  const finishReload = async (): Promise<void> => {
+    if (sameRepo(activeRoot, entry.path)) {
+      await extContext?.workspaceState.update(SELECTED_REPO_KEY, mainRoot);
+    }
+    webview.postMessage({ type: "reloadNow" });
+    void vscode.window.setStatusBarMessage(vscode.l10n.t("Removed worktree {0}.", path.basename(entry.path)), 3000);
+  };
+
+  try {
+    await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: vscode.l10n.t("Gitline: Removing worktree…") },
+      () => removeWorktree(mainRoot, entry.path, entry.locked, entry.locked),
+    );
+    await finishReload();
+  } catch (e: unknown) {
+    // 若包含未提交修改，询问用户是否强制删除
+    const forceBtn = vscode.l10n.t("Force Remove");
+    const cancelBtn = vscode.l10n.t("Cancel");
+    const pick = await vscode.window.showWarningMessage(
+      vscode.l10n.t("Worktree “{0}” has uncommitted changes or is locked. Force remove anyway?", path.basename(entry.path)),
+      { modal: true },
+      forceBtn,
+      cancelBtn,
+    );
+    if (pick !== forceBtn) {
+      if (e) void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e)));
+      return;
+    }
+    try {
+      await vscode.window.withProgress(
+        { location: vscode.ProgressLocation.Notification, title: vscode.l10n.t("Gitline: Removing worktree…") },
+        () => removeWorktree(mainRoot, entry.path, true, true),
+      );
+      await finishReload();
+    } catch (e2: unknown) {
+      void vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e2)));
+    }
+  }
+}
+
+async function promptLockWorktree(webview: vscode.Webview, targetPath: string): Promise<void> {
+  const resolved = await resolveRepoWorktree(targetPath);
+  if (!resolved || resolved.entry.isMain) return;
+  const reason = await vscode.window.showInputBox({
+    prompt: vscode.l10n.t("Lock reason (optional)"),
+    placeHolder: vscode.l10n.t("e.g. on removable drive or long-running build"),
+  });
+  if (reason === undefined) return;
+  await reportAndReload(webview, async () => {
+    await lockWorktree(resolved.mainRoot, resolved.entry.path, reason);
+    void vscode.window.setStatusBarMessage(vscode.l10n.t("Locked worktree {0}.", path.basename(resolved.entry.path)), 3000);
+  });
+}
+
+async function doUnlockWorktree(webview: vscode.Webview, targetPath: string): Promise<void> {
+  const resolved = await resolveRepoWorktree(targetPath);
+  if (!resolved || resolved.entry.isMain) return;
+  await reportAndReload(webview, async () => {
+    await unlockWorktree(resolved.mainRoot, resolved.entry.path);
+    void vscode.window.setStatusBarMessage(vscode.l10n.t("Unlocked worktree {0}.", path.basename(resolved.entry.path)), 3000);
+  });
+}
+
+async function doPruneWorktrees(webview: vscode.Webview): Promise<void> {
+  const root = await getActiveRepoRoot();
+  if (!root) return;
+  if (!(await confirm(vscode.l10n.t("Prune stale worktree entries? Missing directories will be cleaned from Git's worktree list."), false))) {
+    return;
+  }
+  await reportAndReload(webview, async () => {
+    await pruneWorktrees(root);
+    void vscode.window.setStatusBarMessage(vscode.l10n.t("Pruned stale worktrees."), 3000);
+  });
+}
+
+async function openWorktreeWindow(targetPath: string, newWindow: boolean): Promise<void> {
+  const resolved = await resolveRepoWorktree(targetPath);
+  if (!resolved || resolved.entry.prunable) return;
+  await vscode.commands.executeCommand("vscode.openFolder", vscode.Uri.file(resolved.entry.path), {
+    forceNewWindow: newWindow,
+  });
+}
+
+async function openWorktreeTerminal(targetPath: string): Promise<void> {
+  const resolved = await resolveRepoWorktree(targetPath);
+  if (!resolved || resolved.entry.prunable) return;
+  const term = vscode.window.createTerminal({
+    name: path.basename(resolved.entry.path) || "worktree",
+    cwd: resolved.entry.path,
+  });
+  term.show();
+}
+
+async function revealWorktreeInOs(targetPath: string): Promise<void> {
+  const resolved = await resolveRepoWorktree(targetPath);
+  if (!resolved || resolved.entry.prunable) return;
+  await vscode.commands.executeCommand("revealFileInOS", vscode.Uri.file(resolved.entry.path));
+}
+
 async function promptCreateBranch(webview: vscode.Webview, refspec: string): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
@@ -664,7 +1046,7 @@ async function sendGraphPayload(
     const pf = typeof pathFilter === "string" && pathFilter.trim().length > 0 ? pathFilter.trim() : undefined;
     const q = typeof query === "string" && query.trim().length > 0 ? query.trim() : undefined;
     const branch = await readCurrentBranchName(root);
-    const [commits, offHead, branchTree, working, stashes, paused, sync, items] = await Promise.all([
+    const [commits, offHead, branchTree, working, stashes, paused, sync, items, worktrees] = await Promise.all([
       timedLog(() => readRecentCommits(root, capped, logRev, pf, q, mergesMode), (ms) => {
         // Only a plain first page tells how long the history walk takes: a search reads every
         // message whatever the index, and later pages come from the read-ahead. The time is taken
@@ -679,6 +1061,7 @@ async function sendGraphPayload(
       readPausedOp(root).catch(() => null),
       readSyncState(root).catch(() => ({ upstream: null, ahead: 0, behind: 0 })),
       repoItems().catch((): RepoItem[] => [{ path: root, group: "workspace", ...repoLabel(root, []) }]),
+      readWorktrees(root).catch((): GitWorktreeEntry[] => []),
     ]);
     if (offHead) for (const c of commits) if (offHead.has(c.hash)) c.offHead = true;
     if (seq === graphRequestSeq) {
@@ -717,6 +1100,7 @@ async function sendGraphPayload(
         commits,
         working,
         stashes,
+        worktrees,
       },
     });
   } catch (e: unknown) {
@@ -1085,6 +1469,8 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
           columns?: unknown;
           kind?: string;
           step?: string;
+          ref?: string;
+          newWindow?: boolean;
           items?: Array<{ sha?: string; subject?: string; action?: string; message?: string }>;
         }) => {
           // Anything that changes a repository must act on the one the graph shows.
@@ -1099,6 +1485,46 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
           }
           if (msg?.type === "selectRepo" && typeof msg.root === "string") {
             void selectRepoAndReload(webview, msg.root);
+            return;
+          }
+          if (msg?.type === "refreshWorktrees") {
+            void sendWorktreeList(webview);
+            return;
+          }
+          if (msg?.type === "selectWorktree" && typeof msg.path === "string") {
+            void selectWorktreeAndReload(webview, msg.path);
+            return;
+          }
+          if (msg?.type === "createWorktree") {
+            void promptCreateWorktree(webview, typeof msg.ref === "string" ? msg.ref : undefined);
+            return;
+          }
+          if (msg?.type === "removeWorktree" && typeof msg.path === "string") {
+            void promptRemoveWorktree(webview, msg.path);
+            return;
+          }
+          if (msg?.type === "lockWorktree" && typeof msg.path === "string") {
+            void promptLockWorktree(webview, msg.path);
+            return;
+          }
+          if (msg?.type === "unlockWorktree" && typeof msg.path === "string") {
+            void doUnlockWorktree(webview, msg.path);
+            return;
+          }
+          if (msg?.type === "pruneWorktrees") {
+            void doPruneWorktrees(webview);
+            return;
+          }
+          if (msg?.type === "openWorktreeWindow" && typeof msg.path === "string") {
+            void openWorktreeWindow(msg.path, msg.newWindow !== false);
+            return;
+          }
+          if (msg?.type === "openWorktreeTerminal" && typeof msg.path === "string") {
+            void openWorktreeTerminal(msg.path);
+            return;
+          }
+          if (msg?.type === "revealWorktreeInOs" && typeof msg.path === "string") {
+            void revealWorktreeInOs(msg.path);
             return;
           }
           // The picker opened: scan the disk again so a clone made a minute ago shows up.
@@ -1125,7 +1551,7 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
             void dispatchSyncOp(webview, msg.op);
             return;
           }
-          if (typeof msg?.type === "string" && (msg.type.startsWith("work") || msg.type === "requestWorkFiles" || msg.type === "requestAmendMessage" || msg.type === "openWorkDiff" || msg.type === "openWorkFile" || msg.type === "openWorkFileHead" || msg.type === "revealWorkFile" || msg.type === "revealWorkFileInExplorer" || msg.type === "copyWorkPath")) {
+          if (typeof msg?.type === "string" && !msg.type.startsWith("worktree") && (msg.type.startsWith("work") || msg.type === "requestWorkFiles" || msg.type === "requestAmendMessage" || msg.type === "openWorkDiff" || msg.type === "openWorkFile" || msg.type === "openWorkFileHead" || msg.type === "revealWorkFile" || msg.type === "revealWorkFileInExplorer" || msg.type === "copyWorkPath")) {
             const root = await getActiveRepoRoot();
             if (root) await handleWorkMessage(root, msg as WorkMessage, (m) => void webview.postMessage(m), confirm);
             return;

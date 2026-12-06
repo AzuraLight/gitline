@@ -45,6 +45,7 @@
     repoList: [],
     repoItems: [],     // { path, name, detail, group: "workspace" | "recent" } for the picker
     selectedRepo: "",
+    worktrees: [],     // 当前仓库的所有 worktree 列表
     fileView: (window.__GV_PREFS__ || {}).fileView === "tree" ? "tree" : "list", // changed-files pane: flat list or folder tree
   };
 
@@ -122,6 +123,7 @@
   var rebaseEditor = GV.createRebaseEditor(app, detailPane);
   var branchTree = GV.createBranchTree(app, menus);
   var commitList = GV.createCommitList(app, detailPane, menus);
+  var worktreeMenu = GV.createWorktreeMenu ? GV.createWorktreeMenu(app, menus) : null;
   GV.createLayout(app);
 
   // ---- Toolbar chips & banners ------------------------------------------------------------
@@ -222,6 +224,7 @@
     $("repo-menu").hidden = true;
     $("repo-path").setAttribute("aria-expanded", "false");
   }
+  app.actions.closeRepoMenu = closeRepoMenu;
 
   function menuButtons() {
     return Array.prototype.slice.call($("repo-menu").querySelectorAll("button.gv-repo-menu__item:not([hidden])"))
@@ -365,6 +368,7 @@
       closeRepoMenu();
       return;
     }
+    if (worktreeMenu) worktreeMenu.close();
     repoFilter = "";
     menu.hidden = false;
     $("repo-path").setAttribute("aria-expanded", "true");
@@ -468,8 +472,13 @@
     S.repoList = Array.isArray(payload.repos) ? payload.repos : [];
     S.repoItems = Array.isArray(payload.repoItems) ? payload.repoItems : [];
     S.selectedRepo = payload.selectedRepo || payload.repoRoot || "";
+    S.worktrees = Array.isArray(payload.worktrees) ? payload.worktrees : [];
     setRepoHeader(payload.repoRoot || "", payload.branch || "", payload.viewRev || "",
       Array.isArray(payload.viewRefs) ? payload.viewRefs : []);
+    if (worktreeMenu) {
+      worktreeMenu.renderButton();
+      if (worktreeMenu.isOpen()) worktreeMenu.renderMenu(false);
+    }
     renderSync(payload.sync);
 
     var commits = payload.commits || [];
@@ -571,6 +580,11 @@
     hideRevNotice();
     renderPaused(null);
     u.setHidden($("branch-bar"), true);
+    S.worktrees = [];
+    if (worktreeMenu) {
+      worktreeMenu.close();
+      worktreeMenu.renderButton();
+    }
     if (code === "no-repo") showEmptyCard(UI.emptyNoRepoTitle || "", UI.emptyNoRepoBody || "");
     else showEmptyCard(UI.emptyErrorTitle || "", message || UI.errorGeneric || "");
     setRepoHeader("", "", "", []);
@@ -586,6 +600,13 @@
       S.repoList = S.repoItems.map(function (i) { return i.path; });
       if (typeof d.selectedRepo === "string" && d.selectedRepo) S.selectedRepo = d.selectedRepo;
       if (!$("repo-menu").hidden) renderRepoMenu(false);
+    },
+    worktreeList: function (d) {
+      S.worktrees = Array.isArray(d.worktrees) ? d.worktrees : [];
+      if (worktreeMenu) {
+        worktreeMenu.renderButton();
+        if (worktreeMenu.isOpen()) worktreeMenu.renderMenu(false);
+      }
     },
     graphPayload: function (d) {
       // An answer to an older request (it took longer than a newer one): the newer one wins.

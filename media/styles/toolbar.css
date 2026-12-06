@@ -26,38 +26,18 @@
   gap: 6px 8px;
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 45%;
+  max-width: 56%;
+}
+
+@media (max-width: 720px) {
+  .gv-shell .gv-topbar__headline {
+    max-width: 100%;
+  }
 }
 
 .gv-shell .gv-topbar > .gv-rev-notice,
 .gv-shell .gv-topbar > .gv-rebase-banner {
   flex-basis: 100%;
-}
-
-.gv-shell .gv-topbar__title-block {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.gv-shell .gv-topbar__mark {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: linear-gradient(
-    135deg,
-    var(--vscode-terminal-ansiCyan, var(--vscode-charts-blue)),
-    var(--vscode-terminal-ansiGreen, var(--vscode-charts-green))
-  );
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gv-surface-0) 65%, transparent);
-}
-
-.gv-shell .gv-topbar .gv-title {
-  margin: 0;
-  font-size: 1em;
-  font-weight: 650;
-  letter-spacing: -0.02em;
 }
 
 .gv-shell .gv-repo-badge {
@@ -715,4 +695,261 @@
   .gv-shell .gv-rebase-reword {
     padding-left: 6px;
   }
+}
+
+/* --- Worktree 选择器与下拉菜单 --- */
+
+.gv-shell .gv-worktree-picker {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.gv-shell .gv-worktree-picker[hidden],
+.gv-shell .gv-worktree-menu[hidden],
+.gv-shell .gv-worktree-menu__empty[hidden],
+.gv-shell .gv-worktree-row[hidden] {
+  display: none !important;
+}
+
+.gv-shell .gv-worktree-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.gv-shell .gv-worktree-badge .gv-icon {
+  width: 13px;
+  height: 13px;
+  opacity: 0.85;
+}
+
+.gv-shell .gv-worktree-badge:hover {
+  border-color: color-mix(in srgb, var(--gv-accent) 45%, var(--gv-line));
+}
+
+.gv-shell .gv-worktree-badge--linked {
+  border-color: color-mix(in srgb, var(--gv-accent) 55%, var(--gv-line));
+  background: color-mix(in srgb, var(--gv-accent) 16%, transparent);
+}
+
+.gv-shell .gv-worktree-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 40;
+  min-width: 280px;
+  max-width: min(460px, 92vw);
+  max-height: min(420px, 70vh);
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--vscode-menu-background, var(--vscode-editorWidget-background));
+  border: 1px solid var(--gv-line);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.gv-shell .gv-worktree-menu__filter {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2px 0 6px;
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 0.84em;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: var(--gv-r-sm, 4px);
+}
+
+.gv-shell .gv-worktree-menu__filter:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.gv-shell .gv-worktree-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 5px;
+}
+
+.gv-shell .gv-worktree-row:hover,
+.gv-shell .gv-worktree-row:focus-within {
+  background: var(--vscode-list-hoverBackground);
+}
+
+.gv-shell .gv-worktree-item {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  padding: 5px 6px 5px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  font-size: 0.84em;
+  cursor: pointer;
+}
+
+.gv-shell .gv-worktree-item:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.gv-shell .gv-worktree-item__check {
+  flex: 0 0 1em;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.gv-shell .gv-worktree-item--active .gv-worktree-item__name {
+  font-weight: 600;
+}
+
+.gv-shell .gv-worktree-item__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.gv-shell .gv-worktree-item__top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.gv-shell .gv-worktree-item__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 180px;
+}
+
+.gv-shell .gv-worktree-item__branch {
+  font-family: var(--gv-font-mono);
+  font-size: 0.88em;
+  color: var(--gv-accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160px;
+}
+
+.gv-shell .gv-worktree-tag {
+  font-size: 0.74em;
+  font-weight: 600;
+  padding: 0 5px;
+  border-radius: 999px;
+  line-height: 1.45;
+  border: 1px solid var(--gv-line);
+  color: var(--gv-muted);
+}
+
+.gv-shell .gv-worktree-tag--main {
+  color: var(--vscode-foreground);
+  background: color-mix(in srgb, var(--gv-muted) 16%, transparent);
+}
+
+.gv-shell .gv-worktree-tag--locked {
+  color: var(--vscode-editorWarning-foreground, #f0883e);
+  border-color: color-mix(in srgb, var(--vscode-editorWarning-foreground, #f0883e) 45%, transparent);
+}
+
+.gv-shell .gv-worktree-tag--prunable {
+  color: var(--vscode-errorForeground, #f85149);
+  border-color: color-mix(in srgb, var(--vscode-errorForeground, #f85149) 45%, transparent);
+}
+
+.gv-shell .gv-worktree-item__path {
+  font-size: 0.84em;
+  color: var(--gv-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gv-shell .gv-worktree-row__actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 4px;
+  opacity: 0.65;
+}
+
+.gv-shell .gv-worktree-row:hover .gv-worktree-row__actions,
+.gv-shell .gv-worktree-row:focus-within .gv-worktree-row__actions {
+  opacity: 1;
+}
+
+.gv-shell .gv-worktree-row__btn {
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--vscode-foreground);
+  cursor: pointer;
+  font-size: 0.9em;
+}
+
+.gv-shell .gv-worktree-row__btn:hover {
+  background: color-mix(in srgb, var(--gv-muted) 25%, transparent);
+}
+
+.gv-shell .gv-worktree-row__btn:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.gv-shell .gv-worktree-menu__sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--gv-line);
+}
+
+.gv-shell .gv-worktree-menu__action {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 5px 9px 5px calc(10px + 1em + 6px);
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--vscode-textLink-foreground, var(--vscode-foreground));
+  font-size: 0.84em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.gv-shell .gv-worktree-menu__action:hover,
+.gv-shell .gv-worktree-menu__action:focus-visible {
+  background: var(--vscode-list-hoverBackground);
+  outline: none;
+}
+
+.gv-shell .gv-worktree-menu__action:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.gv-shell .gv-worktree-menu__empty {
+  padding: 6px 10px;
+  font-size: 0.84em;
+  color: var(--gv-muted);
 }

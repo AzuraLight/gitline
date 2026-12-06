@@ -13,6 +13,7 @@ import {
   runSyncWithProgress,
   saveCurrentViewAsDefault,
   openRepositoryCommand,
+  promptCreateWorktree,
   setSelectedRepo,
   hasShownGraph,
   rememberRecent,
@@ -53,6 +54,7 @@ export function activate(context: vscode.ExtensionContext): GitlineExports {
   context.subscriptions.push(
     vscode.commands.registerCommand("gitline.saveViewAsDefault", () => saveCurrentViewAsDefault()),
     vscode.commands.registerCommand("gitline.openRepository", () => openRepositoryCommand()),
+    vscode.commands.registerCommand("gitline.createWorktree", () => promptCreateWorktree()),
   );
 
   const openGraph = vscode.commands.registerCommand("gitline.openCommitGraph", async () => {

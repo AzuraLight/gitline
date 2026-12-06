@@ -3,7 +3,6 @@ import * as vscode from "vscode";
 /** Strings serialized into the commit graph webview (panel). */
 export type CommitGraphWebviewUi = {
   pageTitle: string;
-  heading: string;
   toolbarAria: string;
   columnGraph: string;
   columnCommit: string;
@@ -134,13 +133,36 @@ export type CommitGraphWebviewUi = {
   ctxDiscardFolder: string;
   ctxStageFolder: string;
   ctxUnstageFolder: string;
+  worktreePickerTitle: string;
+  worktreesLabel: string;
+  worktreesCount: string;
+  worktreeCurrent: string;
+  worktreeDetached: string;
+  worktreeBare: string;
+  worktreeMainBadge: string;
+  worktreeLockedBadge: string;
+  worktreePrunableBadge: string;
+  worktreeMenuFilter: string;
+  worktreeMenuNoMatch: string;
+  worktreeCreate: string;
+  worktreePrune: string;
+  worktreeOpenNewWindow: string;
+  worktreeOpenCurrentWindow: string;
+  worktreeOpenTerminal: string;
+  worktreeRevealOs: string;
+  worktreeSwitchHere: string;
+  worktreeLock: string;
+  worktreeUnlock: string;
+  worktreeRemove: string;
+  worktreeActionsTitle: string;
+  ctxCreateWorktree: string;
+  ctxCreateWorktreeHere: string;
 };
 
 /** Localized strings for the commit graph webview. */
 export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
   return {
     pageTitle: vscode.l10n.t("Gitline"),
-    heading: vscode.l10n.t("Commit graph"),
     toolbarAria: vscode.l10n.t("Graph toolbar"),
     columnGraph: vscode.l10n.t("Graph"),
     columnCommit: vscode.l10n.t("Commit"),
@@ -273,6 +295,30 @@ export function getCommitGraphWebviewUi(): CommitGraphWebviewUi {
     ctxDiscardFolder: vscode.l10n.t("Discard Changes in Folder"),
     ctxStageFolder: vscode.l10n.t("Stage Folder"),
     ctxUnstageFolder: vscode.l10n.t("Unstage Folder"),
+    worktreePickerTitle: vscode.l10n.t("Manage worktrees"),
+    worktreesLabel: vscode.l10n.t("Worktrees"),
+    worktreesCount: vscode.l10n.t("Worktrees ({0})"),
+    worktreeCurrent: vscode.l10n.t("Current: {0}"),
+    worktreeDetached: vscode.l10n.t("detached"),
+    worktreeBare: vscode.l10n.t("bare"),
+    worktreeMainBadge: vscode.l10n.t("main"),
+    worktreeLockedBadge: vscode.l10n.t("locked"),
+    worktreePrunableBadge: vscode.l10n.t("missing"),
+    worktreeMenuFilter: vscode.l10n.t("Filter worktrees"),
+    worktreeMenuNoMatch: vscode.l10n.t("No worktree matches “{0}”"),
+    worktreeCreate: vscode.l10n.t("Create worktree…"),
+    worktreePrune: vscode.l10n.t("Prune stale worktrees"),
+    worktreeOpenNewWindow: vscode.l10n.t("Open in New Window"),
+    worktreeOpenCurrentWindow: vscode.l10n.t("Open in Current Window"),
+    worktreeOpenTerminal: vscode.l10n.t("Open Terminal Here"),
+    worktreeRevealOs: vscode.l10n.t("Reveal in File Explorer"),
+    worktreeSwitchHere: vscode.l10n.t("Switch to worktree in Gitline"),
+    worktreeLock: vscode.l10n.t("Lock worktree…"),
+    worktreeUnlock: vscode.l10n.t("Unlock worktree"),
+    worktreeRemove: vscode.l10n.t("Remove worktree…"),
+    worktreeActionsTitle: vscode.l10n.t("Worktree actions"),
+    ctxCreateWorktree: vscode.l10n.t("Create worktree…"),
+    ctxCreateWorktreeHere: vscode.l10n.t("Create worktree here…"),
   };
 }
 

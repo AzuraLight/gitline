@@ -30,6 +30,7 @@ const ICONS = {
   pull: svg('<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/>'),
   push: svg('<path d="M8 13.5v-8M4.5 9 8 5.5 11.5 9M3 2.5h10"/>'),
   fetch: svg('<path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/>'),
+  worktree: svg('<circle cx="5" cy="4" r="1.5"/><circle cx="5" cy="12" r="1.5"/><circle cx="11.5" cy="8" r="1.5"/><path d="M5 5.5v5M5 8h5"/>'),
   settings: svg('<path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.4" fill="currentColor"/><circle cx="11" cy="8" r="1.4" fill="currentColor"/><circle cx="7" cy="12" r="1.4" fill="currentColor"/>'),
 };
 
@@ -64,6 +65,7 @@ const WEBVIEW_MODULES = [
   "display.js",
   "commitList.js",
   "layout.js",
+  "worktreeMenu.js",
   "main.js",
 ];
 
@@ -115,13 +117,16 @@ export function buildCommitGraphShellHtml(
   <div class="gv-shell">
   <header class="gv-header gv-header--compact gv-header--panel-shrink gv-topbar">
     <div class="gv-title-row gv-topbar__headline">
-      <div class="gv-topbar__title-block">
-        <span class="gv-topbar__mark" aria-hidden="true"></span>
-        <span class="gv-title">${escapeHtml(ui.heading)}</span>
-      </div>
       <div class="gv-repo-picker">
         <button type="button" class="gv-repo-badge" id="repo-path" aria-haspopup="true" aria-expanded="false" title="${escapeHtml(ui.repoPickerTitle)}"></button>
         <div class="gv-repo-menu" id="repo-menu" role="dialog" aria-label="${escapeHtml(ui.repoPickerTitle)}" hidden></div>
+      </div>
+      <div class="gv-worktree-picker" id="worktree-picker" hidden>
+        <button type="button" class="gv-repo-badge gv-worktree-badge" id="worktree-btn" aria-haspopup="true" aria-expanded="false" title="${escapeHtml(ui.worktreePickerTitle)}">
+          ${ICONS.worktree}
+          <span id="worktree-btn-label" class="gv-worktree-badge__label"></span>
+        </button>
+        <div class="gv-worktree-menu" id="worktree-menu" role="dialog" aria-label="${escapeHtml(ui.worktreePickerTitle)}" hidden></div>
       </div>
     </div>
     <div class="gv-repo-fullpath gv-topbar__path" id="repo-full" hidden></div>

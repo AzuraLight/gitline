@@ -226,7 +226,19 @@
       stashes: [{ ref: "stash@{0}", subject: "WIP on main: try lazy image loading", parentShort: tips.main.slice(0, 7) }],
       working: { staged: work.staged.length, modified: work.unstaged.length, untracked: work.untracked.length, conflicted: work.conflicted.length },
       sync: { upstream: "origin/main", ahead: 2, behind: 0 },
+      worktrees: currentWorktrees(),
     };
+  }
+
+  // 演示用 worktree 列表
+  var mockWorktrees = [
+    { path: "/Users/demo/acme-shop", head: tips.main, branch: "main", detached: false, bare: false, locked: false, prunable: false, isMain: true },
+    { path: "/Users/demo/acme-shop-search", head: tips["feature/search"], branch: "feature/search", detached: false, bare: false, locked: false, prunable: false, isMain: false },
+  ];
+  function currentWorktrees() {
+    return mockWorktrees.map(function (w) {
+      return Object.assign({}, w, { isCurrent: w.path === selectedRepo });
+    });
   }
 
   // Repositories as the extension lists them: the workspace (found up to two levels down) and
@@ -324,6 +336,29 @@
     selectRepo: function (m) { selectedRepo = m.root; reply({ type: "reloadNow" }); },
     refreshRepos: function () { reply({ type: "repoList", items: repoItems(), selectedRepo: selectedRepo }); },
     clearRecentRepos: function () { recentRepos = []; reply({ type: "repoList", items: repoItems(), selectedRepo: selectedRepo }); },
+    refreshWorktrees: function () { reply({ type: "worktreeList", worktrees: currentWorktrees(), selectedRepo: selectedRepo }); },
+    selectWorktree: function (m) { selectedRepo = m.path; reply({ type: "reloadNow" }); },
+    createWorktree: function () {},
+    removeWorktree: function (m) {
+      mockWorktrees = mockWorktrees.filter(function (w) { return w.path !== m.path; });
+      if (selectedRepo === m.path) selectedRepo = mockWorktrees[0].path;
+      reply({ type: "reloadNow" });
+    },
+    lockWorktree: function (m) {
+      mockWorktrees.forEach(function (w) { if (w.path === m.path) w.locked = true; });
+      reply({ type: "worktreeList", worktrees: currentWorktrees(), selectedRepo: selectedRepo });
+    },
+    unlockWorktree: function (m) {
+      mockWorktrees.forEach(function (w) { if (w.path === m.path) w.locked = false; });
+      reply({ type: "worktreeList", worktrees: currentWorktrees(), selectedRepo: selectedRepo });
+    },
+    pruneWorktrees: function () {
+      mockWorktrees = mockWorktrees.filter(function (w) { return !w.prunable; });
+      reply({ type: "worktreeList", worktrees: currentWorktrees(), selectedRepo: selectedRepo });
+    },
+    openWorktreeWindow: function () {},
+    openWorktreeTerminal: function () {},
+    revealWorktreeInOs: function () {},
     requestCommitFiles: function (m) { reply({ type: "commitFiles", hash: m.hash, files: filesFor(m.hash) }); },
     requestStashFiles: function (m) { reply({ type: "stashFiles", ref: m.hash, files: filesFor("abcdef12") }); },
     requestCompareFiles: function (m) { reply({ type: "compareFiles", a: m.a, b: m.b, files: filesFor(m.b) }); },

@@ -64,3 +64,29 @@ export type GitCommitFile = {
   deletions: number;
 };
 
+/** One worktree entry from `git worktree list --porcelain`. */
+export type GitWorktreeEntry = {
+  /** Resolved filesystem path of the worktree. */
+  path: string;
+  /** Commit SHA checked out in this worktree, or empty. */
+  head: string;
+  /** Short local branch name when checked out on a branch, or null when detached/bare. */
+  branch: string | null;
+  /** True when HEAD is detached. */
+  detached: boolean;
+  /** True for a bare repository entry. */
+  bare: boolean;
+  /** True when locked (`git worktree lock`). */
+  locked: boolean;
+  /** Optional lock reason. */
+  lockReason?: string;
+  /** True when prunable (directory missing on disk). */
+  prunable: boolean;
+  /** Optional prunable reason. */
+  prunableReason?: string;
+  /** True for the main worktree (always the first entry). */
+  isMain: boolean;
+  /** True when this worktree is the repository root currently shown in Gitline. */
+  isCurrent: boolean;
+};
+

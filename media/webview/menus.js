@@ -139,6 +139,7 @@
         { label: "Checkout (detached)", run: commitAction("checkout-detached", h) },
         { label: "Create branch here…", run: function () { post("createBranchAt", { hash: h }); } },
         { label: "Create tag here…", run: function () { post("createTagAt", { hash: h }); } },
+        { label: UI.ctxCreateWorktreeHere || "Create worktree here…", run: function () { post("createWorktree", { ref: h }); } },
         "-",
         { label: "Cherry-pick", run: commitAction("cherry-pick", h) },
         { label: "Revert", run: commitAction("revert", h) },
@@ -171,6 +172,7 @@
         { label: "Push", run: branchAction("branch-push", name) },
         { label: "Force push (with lease)", danger: true, run: branchAction("branch-push-force", name) },
         { label: "Rename…", run: function () { post("renameBranch", { branch: name }); } },
+        { label: UI.ctxCreateWorktree || "Create worktree…", run: function () { post("createWorktree", { ref: name }); } },
         "-",
         { label: "Delete", danger: true, run: branchAction("branch-delete", name) },
         { label: "Force delete", danger: true, run: branchAction("branch-delete-force", name) },
@@ -205,6 +207,43 @@
       ]);
     }
 
+    /** Worktree 项的右键/更多操作菜单。 */
+    function forWorktree(wt, x, y, onDone) {
+      function act(type, extra) {
+        return function () {
+          if (onDone) onDone();
+          post(type, extra);
+        };
+      }
+      var items = [];
+      if (!wt.isCurrent && !wt.bare && !wt.prunable) {
+        items.push({ label: UI.worktreeSwitchHere || "Switch to worktree in Gitline", run: act("selectWorktree", { path: wt.path }) });
+      }
+      if (!wt.prunable) {
+        if (items.length) items.push("-");
+        items.push(
+          { label: UI.worktreeOpenNewWindow || "Open in New Window", run: act("openWorktreeWindow", { path: wt.path, newWindow: true }) },
+          { label: UI.worktreeOpenCurrentWindow || "Open in Current Window", run: act("openWorktreeWindow", { path: wt.path, newWindow: false }) },
+          { label: UI.worktreeOpenTerminal || "Open Terminal Here", run: act("openWorktreeTerminal", { path: wt.path }) },
+          { label: UI.worktreeRevealOs || "Reveal in File Explorer", run: act("revealWorktreeInOs", { path: wt.path }) }
+        );
+      }
+      if (items.length) items.push("-");
+      items.push({ label: UI.ctxCopyPath || "Copy Path", run: act("copyText", { text: wt.path }) });
+      if (!wt.isMain) {
+        items.push("-");
+        if (!wt.bare && !wt.prunable) {
+          if (wt.locked) {
+            items.push({ label: UI.worktreeUnlock || "Unlock worktree", run: act("unlockWorktree", { path: wt.path }) });
+          } else {
+            items.push({ label: UI.worktreeLock || "Lock worktree…", run: act("lockWorktree", { path: wt.path }) });
+          }
+        }
+        items.push({ label: UI.worktreeRemove || "Remove worktree…", danger: true, run: act("removeWorktree", { path: wt.path }) });
+      }
+      show(x, y, items);
+    }
+
     return {
       forWorking: forWorking,
       forWorkFile: forWorkFile,
@@ -213,6 +252,7 @@
       forLocalBranch: forLocalBranch,
       forRemoteBranch: forRemoteBranch,
       forStash: forStash,
+      forWorktree: forWorktree,
     };
   };
 })(window.GV = window.GV || {});

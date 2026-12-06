@@ -17,6 +17,7 @@ const COMMANDS = [
   "gitline.openCommitPatch",
   "gitline.saveViewAsDefault",
   "gitline.openRepository",
+  "gitline.createWorktree",
 ];
 
 describe("Gitline in VS Code", function () {
