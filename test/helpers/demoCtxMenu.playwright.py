@@ -73,6 +73,35 @@ with sync_playwright() as p:
     check("tall panel: no scrolling", m["scrollH"] == m["clientH"], str(m))
     check("tall panel: menu opens at the click", abs(m["top"] - (box["y"] + box["height"] / 2)) < 1, str(m))
 
+    # Closing: a press anywhere outside the menu closes it.
+    def is_hidden():
+        return page.evaluate("document.getElementById('ctx-menu').hidden")
+
+    repo = page.locator("#repo-path").bounding_box()
+    detail = page.locator("#commit-detail").bounding_box()
+    blank = (detail["x"] + detail["width"] - 15, detail["y"] + detail["height"] - 15)
+    page.keyboard.press("Escape")
+    open_on_row(page, "first")
+    page.mouse.click(repo["x"] + 5, repo["y"] + repo["height"] / 2)  # its click does not bubble
+    page.wait_for_timeout(100)
+    check("a left click on the repository button closes the menu", is_hidden())
+    page.keyboard.press("Escape")
+    open_on_row(page, "first")
+    page.mouse.click(blank[0], blank[1], button="right")
+    page.wait_for_timeout(100)
+    check("a right click on a blank spot closes the menu", is_hidden())
+    open_on_row(page, "first")
+    # The open menu hangs down from the middle of the first row: press another row left of it.
+    other = page.locator(".gv-unified-row").nth(3).bounding_box()
+    at = (other["x"] + 10, other["y"] + other["height"] / 2)
+    open_rect = page.evaluate("(() => { const r = document.getElementById('ctx-menu').getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; })()")
+    outside = not (open_rect["left"] <= at[0] <= open_rect["right"] and open_rect["top"] <= at[1] <= open_rect["bottom"])
+    check("the other row is pressed outside the open menu", outside, str(open_rect))
+    page.mouse.click(at[0], at[1], button="right")
+    page.wait_for_timeout(100)
+    m = menu_box(page)
+    check("a right click on another row opens the menu there", not m["hidden"] and abs(m["top"] - at[1]) < 1, str(m))
+
     check("no page errors", not errors, "; ".join(errors))
     b.close()
 

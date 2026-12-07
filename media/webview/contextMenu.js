@@ -45,9 +45,12 @@
     clampToViewport();
   }
 
-  document.addEventListener("click", function (e) {
+  // Pressing anywhere outside closes the menu. Captured pointerdown, not a bubbling click: controls
+  // that stop their click from bubbling (the repository button) and right-clicks (no click event)
+  // close it too.
+  document.addEventListener("pointerdown", function (e) {
     if (ctxEl && !ctxEl.hidden && !ctxEl.contains(e.target)) hide();
-  });
+  }, true);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") hide();
   });
