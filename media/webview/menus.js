@@ -73,6 +73,7 @@
         { label: "Copy SHA", run: copy(h) },
         { label: "Copy message", run: copy(c.subject || "") },
         { label: "Open patch view", run: function () { post("openCommitPatch", { hash: h }); } },
+        { label: "Open Commit in Browser", run: function () { post("openCommitInBrowser", { hash: h }); } },
       ]);
       show(x, y, items);
     }
@@ -86,6 +87,7 @@
         { label: "Push", run: branchAction("branch-push", name) },
         { label: "Force push (with lease)", danger: true, run: branchAction("branch-push-force", name) },
         { label: "Rename…", run: function () { post("renameBranch", { branch: name }); } },
+        { label: "Open Branch in Browser", run: function () { post("openBranchInBrowser", { branch: name, remote: false }); } },
         "-",
         { label: "Delete", danger: true, run: branchAction("branch-delete", name) },
         { label: "Force delete", danger: true, run: branchAction("branch-delete-force", name) },
@@ -100,6 +102,7 @@
         { label: "Create local branch tracking this", run: branchAction("branch-checkout-remote", name) },
         { label: "Fetch", run: branchAction("branch-fetch", name) },
         { label: "Merge into current", run: branchAction("branch-merge-into-current", name) },
+        { label: "Open Branch in Browser", run: function () { post("openBranchInBrowser", { branch: name, remote: true }); } },
         "-",
         { label: "Delete on remote", danger: true, run: branchAction("branch-delete-remote", name) },
         "-",

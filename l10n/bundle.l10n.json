@@ -226,5 +226,10 @@
   "Gitline: Loading the history of {0} took {1}s. Git can build its commit-graph index to make it about 10 times faster. It only adds an index file; your history is not changed.": "Gitline: Loading the history of {0} took {1}s. Git can build its commit-graph index to make it about 10 times faster. It only adds an index file; your history is not changed.",
   "Gitline: Building the commit-graph index…": "Gitline: Building the commit-graph index…",
   "Gitline: Could not build the commit-graph index: {0}": "Gitline: Could not build the commit-graph index: {0}",
-  "Gitline: Commit-graph index built.": "Gitline: Commit-graph index built."
+  "Gitline: Commit-graph index built.": "Gitline: Commit-graph index built.",
+  "Gitline can't open remote {0} in a browser: only GitHub, GitLab and Azure DevOps remotes are supported. For a self-hosted GitLab, add its host to the gitline.remotes.gitlabHosts setting.": "Gitline can't open remote {0} in a browser: only GitHub, GitLab and Azure DevOps remotes are supported. For a self-hosted GitLab, add its host to the gitline.remotes.gitlabHosts setting.",
+  "Commit {0} is not on any remote branch yet. Push it first.": "Commit {0} is not on any remote branch yet. Push it first.",
+  "Open the commit on which remote?": "Open the commit on which remote?",
+  "{0} has no upstream branch on a remote. Push it with an upstream first.": "{0} has no upstream branch on a remote. Push it with an upstream first.",
+  "The upstream of {0} ({1}/{2}) is not on the remote: it was not pushed yet or was deleted there.": "The upstream of {0} ({1}/{2}) is not on the remote: it was not pushed yet or was deleted there."
 }

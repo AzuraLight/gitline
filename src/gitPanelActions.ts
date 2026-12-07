@@ -223,6 +223,65 @@ async function branchUpstreamRemote(cwd: string, name: string): Promise<string |
   }
 }
 
+async function readRemoteNames(cwd: string): Promise<string[]> {
+  return (await runGitCommand(cwd, ["remote"])).split("\n").map((s) => s.trim()).filter(Boolean);
+}
+
+/**
+ * The remote of `<remote>/<rest>`. Remote names may contain "/", but git refuses a remote whose
+ * name is a prefix of another's ("up" next to "up/stream"), so at most one matches.
+ */
+function remotePrefix(remotes: readonly string[], text: string): string | null {
+  return remotes.find((r) => text.startsWith(r + "/")) ?? null;
+}
+
+/** `origin/feature/x` → remote `origin`, branch `feature/x`; null when no remote matches. */
+export async function splitRemoteBranch(cwd: string, full: string): Promise<{ remote: string; branch: string } | null> {
+  const name = assertRefName(full);
+  const remote = remotePrefix(await readRemoteNames(cwd), name);
+  return remote ? { remote, branch: name.slice(remote.length + 1) } : null;
+}
+
+/** Remotes with a remote-tracking branch that contains the commit, each once, in ref order. */
+export async function remotesContaining(cwd: string, rawHash: string): Promise<string[]> {
+  const hash = assertCommitHash(rawHash);
+  const remotes = await readRemoteNames(cwd);
+  const refs = (await runGitCommand(cwd, ["for-each-ref", "--contains", hash, "--format=%(refname)", "refs/remotes"]))
+    .split("\n").map((s) => s.trim()).filter(Boolean);
+  const out: string[] = [];
+  for (const ref of refs) {
+    const r = remotePrefix(remotes, ref.replace(/^refs\/remotes\//, ""));
+    if (r && !out.includes(r)) out.push(r);
+  }
+  return out;
+}
+
+export type Upstream =
+  | { state: "none" }
+  | { state: "gone"; remote: string; branch: string }
+  | { state: "ok"; remote: string; branch: string };
+
+/**
+ * Upstream of a local branch on a remote. "none": no upstream, or it is another local branch
+ * (remote "."). "gone": configured, but the remote-tracking branch does not exist.
+ */
+export async function readUpstream(cwd: string, localBranch: string): Promise<Upstream> {
+  const name = assertRefName(localBranch);
+  const out = await runGitCommand(cwd, [
+    "for-each-ref",
+    "--format=%(upstream:remotename)%00%(upstream:remoteref)%00%(upstream:track)",
+    `refs/heads/${name}`,
+  ]);
+  const [remote = "", ref = "", track = ""] = out.replace(/\n$/, "").split("\0");
+  if (!remote || remote === ".") return { state: "none" };
+  const branch = ref.replace(/^refs\/heads\//, "");
+  return { state: track === "[gone]" ? "gone" : "ok", remote, branch };
+}
+
+export async function readRemoteUrl(cwd: string, remote: string): Promise<string> {
+  return (await runGitCommand(cwd, ["remote", "get-url", remote])).trim();
+}
+
 /** Fast-forward pull of the current branch. Surfaces conflicts/divergence as errors. */
 export async function pullCurrent(cwd: string): Promise<void> {
   await runGitNetworkCommand(cwd, ["pull", "--ff-only"]);

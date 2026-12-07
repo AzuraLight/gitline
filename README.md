@@ -108,9 +108,9 @@ Off by default. Turn it on with the `gitline.inlineBlame.enabled` setting or **G
 
 | Target | Actions |
 |---|---|
-| **Commit** | Checkout (detached) · Create branch / tag here · Cherry-pick · Revert · Merge / Rebase · Interactive rebase from here · Reset (soft / mixed / hard) · Mark / compare with marked · Copy SHA / message · Open patch |
-| **Local branch** | Checkout · Merge / Rebase · Push · Force push (with lease) · Rename · Delete / Force delete · Copy name |
-| **Remote branch** | Create tracking branch · Fetch · Merge · Delete on remote · Copy name |
+| **Commit** | Checkout (detached) · Create branch / tag here · Cherry-pick · Revert · Merge / Rebase · Interactive rebase from here · Reset (soft / mixed / hard) · Mark / compare with marked · Copy SHA / message · Open patch · Open in browser |
+| **Local branch** | Checkout · Merge / Rebase · Push · Force push (with lease) · Rename · Open in browser · Delete / Force delete · Copy name |
+| **Remote branch** | Create tracking branch · Fetch · Merge · Open in browser · Delete on remote · Copy name |
 | **Stash** | Apply · Pop · Drop · Copy ref |
 
 Destructive actions show a modal confirmation. Branch/tag creation and rename prompt for the name. A new tag also asks for a message: type one for an **annotated tag**, or leave it empty for a lightweight one.
@@ -144,6 +144,7 @@ For per-file history: right-click any file → **Gitline: File History**, or use
 | `gitline.inlineBlame.enabled` | `false` | Show who last changed the current line, when, and why — at the end of the line. |
 | `gitline.repositories.searchDepth` | `2` | How many folder levels below each workspace folder Gitline looks for repositories (0 = only the folder itself; VS Code's own Git looks 1 level down). |
 | `gitline.repositories.ignoredFolders` | `["node_modules"]` | Folder names never searched for repositories. |
+| `gitline.remotes.gitlabHosts` | `[]` | Hosts of self-hosted GitLab servers for **Open in browser** (`["gitlab.example.com"]`; `host:port` for an https remote with a port). github.com, gitlab.com and dev.azure.com need no setting. |
 | `gitline.graph.defaultView` | `current` | What the graph opens with: `current` (the current branch), `all` (every branch and tag), or `selected` (the branches below). Applied when the panel is created — window start or reload; a view you pick in the sidebar stays until then. Leave it unset to reopen the last view you used. |
 | `gitline.graph.defaultBranches` | `[]` | For `selected`: branch, remote branch or tag names, and patterns where `*` matches within one path segment — `["main", "origin/team/*"]`. Names a repository doesn't have are skipped. |
 | `gitline.graph.columns` | all shown | Which columns show next to each commit: `{ "author": true, "date": true, "sha": true }`. Also from the column header's right-click menu. |

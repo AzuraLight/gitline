@@ -226,5 +226,10 @@
   "Gitline: Loading the history of {0} took {1}s. Git can build its commit-graph index to make it about 10 times faster. It only adds an index file; your history is not changed.": "Gitline: {0}의 이력을 불러오는 데 {1}초가 걸렸습니다. Git의 커밋 그래프 색인(commit-graph)을 만들면 약 10배 빨라집니다. 색인 파일만 추가되며 이력은 바뀌지 않습니다.",
   "Gitline: Building the commit-graph index…": "Gitline: 커밋 그래프 색인을 만드는 중…",
   "Gitline: Could not build the commit-graph index: {0}": "Gitline: 커밋 그래프 색인을 만들지 못했습니다: {0}",
-  "Gitline: Commit-graph index built.": "Gitline: 커밋 그래프 색인을 만들었습니다."
+  "Gitline: Commit-graph index built.": "Gitline: 커밋 그래프 색인을 만들었습니다.",
+  "Gitline can't open remote {0} in a browser: only GitHub, GitLab and Azure DevOps remotes are supported. For a self-hosted GitLab, add its host to the gitline.remotes.gitlabHosts setting.": "원격 {0}은(는) 브라우저에서 열 수 없습니다. GitHub, GitLab, Azure DevOps 원격만 지원합니다. 자체 호스팅 GitLab이면 gitline.remotes.gitlabHosts 설정에 호스트를 추가하세요.",
+  "Commit {0} is not on any remote branch yet. Push it first.": "커밋 {0}은(는) 아직 어느 원격 브랜치에도 없습니다. 먼저 푸시하세요.",
+  "Open the commit on which remote?": "어느 원격에서 커밋을 열까요?",
+  "{0} has no upstream branch on a remote. Push it with an upstream first.": "{0}에는 원격 upstream 브랜치가 없습니다. 먼저 upstream을 지정해 푸시하세요.",
+  "The upstream of {0} ({1}/{2}) is not on the remote: it was not pushed yet or was deleted there.": "{0}의 upstream({1}/{2})이 원격에 없습니다. 아직 푸시하지 않았거나 원격에서 삭제되었습니다."
 }

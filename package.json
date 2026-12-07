@@ -2,7 +2,7 @@
   "name": "gitline",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "publisher": "AzuraLight",
   "author": {
     "name": "AzuraLight"
@@ -149,6 +149,15 @@
           ],
           "scope": "window",
           "markdownDescription": "%config.repositories.ignoredFolders%"
+        },
+        "gitline.remotes.gitlabHosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "scope": "window",
+          "markdownDescription": "%config.remotes.gitlabHosts%"
         },
         "gitline.graph.defaultBranches": {
           "type": "array",

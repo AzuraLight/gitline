@@ -33,7 +33,11 @@ import {
   isValidRefName,
   pullCurrent,
   pushCurrent,
+  readRemoteUrl,
+  readUpstream,
+  remotesContaining,
   renameBranch,
+  splitRemoteBranch,
   runBranchAction,
   runCommitAction,
   runStashAction,
@@ -41,6 +45,7 @@ import {
   type CommitActionId,
   type StashActionId,
 } from "./gitPanelActions";
+import { branchWebUrl, commitWebUrl, remoteWebBase, type RemoteWeb } from "./remoteWebUrl";
 import { getCommitGraphWebviewUi, getWebviewHtmlLang } from "./nls";
 import { shouldSuggest, writeCommitGraph, type HintStore } from "./commitGraphHint";
 import { handleWorkMessage, WORK_WRITE_MESSAGES, type WorkMessage } from "./workTreePanel";
@@ -542,6 +547,84 @@ async function promptRenameBranch(webview: vscode.Webview, branch: string): Prom
 async function copyToClipboard(text: string): Promise<void> {
   await vscode.env.clipboard.writeText(text);
   void vscode.window.setStatusBarMessage(vscode.l10n.t("Copied to clipboard"), 1500);
+}
+
+function gitlabHosts(): string[] {
+  const v = vscode.workspace.getConfiguration("gitline.remotes").get<unknown>("gitlabHosts");
+  return Array.isArray(v) ? v.filter((h): h is string => typeof h === "string") : [];
+}
+
+/** Web base of a remote, or null after telling the user why it cannot be opened. */
+async function remoteWebOrExplain(root: string, remote: string): Promise<RemoteWeb | null> {
+  const web = remoteWebBase(await readRemoteUrl(root, remote), gitlabHosts());
+  if (!web) {
+    void vscode.window.showWarningMessage(
+      vscode.l10n.t(
+        "Gitline can't open remote {0} in a browser: only GitHub, GitLab and Azure DevOps remotes are supported. For a self-hosted GitLab, add its host to the gitline.remotes.gitlabHosts setting.",
+        remote,
+      ),
+    );
+  }
+  return web;
+}
+
+// The URL goes to openExternal as a string: VS Code then opens that exact text. A Uri would be
+// printed again by VS Code's own encoder, which turns "=" in "?version=GB…" into "%3D".
+function openUrl(url: string): void {
+  void (vscode.env.openExternal as unknown as (target: string) => Thenable<boolean>)(url);
+}
+
+async function openCommitInBrowser(hash: string): Promise<void> {
+  const root = await getActiveRepoRoot();
+  if (!root) return;
+  const remotes = await remotesContaining(root, hash);
+  if (remotes.length === 0) {
+    void vscode.window.showInformationMessage(
+      vscode.l10n.t("Commit {0} is not on any remote branch yet. Push it first.", hash.slice(0, 7)),
+    );
+    return;
+  }
+  const choices: { label: string; description: string; web: RemoteWeb }[] = [];
+  for (const remote of remotes) {
+    const web = remoteWebBase(await readRemoteUrl(root, remote), gitlabHosts());
+    if (web) choices.push({ label: web.base, description: remote, web });
+  }
+  if (choices.length === 0) {
+    await remoteWebOrExplain(root, remotes[0]);
+    return;
+  }
+  const pick = choices.length === 1
+    ? choices[0]
+    : await vscode.window.showQuickPick(choices, { placeHolder: vscode.l10n.t("Open the commit on which remote?") });
+  if (pick) openUrl(commitWebUrl(pick.web, hash));
+}
+
+/** `isRemote`: `branch` is a remote-tracking name like `origin/feature/x`; else a local branch. */
+async function openBranchInBrowser(branch: string, isRemote: boolean): Promise<void> {
+  const root = await getActiveRepoRoot();
+  if (!root) return;
+  let target: { remote: string; branch: string } | null;
+  if (isRemote) {
+    target = await splitRemoteBranch(root, branch);
+  } else {
+    const up = await readUpstream(root, branch);
+    if (up.state === "none") {
+      void vscode.window.showInformationMessage(
+        vscode.l10n.t("{0} has no upstream branch on a remote. Push it with an upstream first.", branch),
+      );
+      return;
+    }
+    if (up.state === "gone") {
+      void vscode.window.showInformationMessage(
+        vscode.l10n.t("The upstream of {0} ({1}/{2}) is not on the remote: it was not pushed yet or was deleted there.", branch, up.remote, up.branch),
+      );
+      return;
+    }
+    target = up;
+  }
+  if (!target) return;
+  const web = await remoteWebOrExplain(root, target.remote);
+  if (web) openUrl(branchWebUrl(web, target.branch));
 }
 
 async function timedLog<T>(run: () => Promise<T>, done: (ms: number) => void): Promise<T> {
@@ -1071,6 +1154,8 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
           oldPath?: string;
           status?: string;
           branch?: string;
+          /** openBranchInBrowser: `branch` is a remote-tracking name (`origin/x`). */
+          remote?: boolean;
           text?: string;
           mergesMode?: string;
           a?: string;
@@ -1241,6 +1326,16 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
           }
           if (msg?.type === "renameBranch" && typeof msg.branch === "string") {
             void promptRenameBranch(webview, msg.branch);
+            return;
+          }
+          if (msg?.type === "openCommitInBrowser" && typeof msg.hash === "string") {
+            openCommitInBrowser(msg.hash).catch((e: unknown) =>
+              vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e))));
+            return;
+          }
+          if (msg?.type === "openBranchInBrowser" && typeof msg.branch === "string") {
+            openBranchInBrowser(msg.branch, msg.remote === true).catch((e: unknown) =>
+              vscode.window.showErrorMessage(vscode.l10n.t("Gitline: {0}", errorMessage(e))));
             return;
           }
           if (msg?.type === "copyText" && typeof msg.text === "string") {

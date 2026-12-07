@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.12.0
+
+### Added
+
+- **Open in browser** ([#6](https://github.com/AzuraLight/gitline/issues/6)). Right-click a commit →
+  *Open Commit in Browser*, or a branch in the sidebar → *Open Branch in Browser*, to open it on
+  GitHub, GitLab (nested groups included) or Azure DevOps. HTTPS, `git@host:path` and `ssh://`
+  remotes all work, as does Azure's `ssh.dev.azure.com:v3/…` form.
+  - A commit opens on the remote that has it; when several remotes do, you pick one. A commit not
+    pushed yet says so.
+  - A local branch opens its upstream branch, also when the names differ. A branch with no upstream,
+    or whose upstream is gone from the remote, says so.
+  - Self-hosted GitLab: list its host in `gitline.remotes.gitlabHosts`.
+
 ## 1.11.0
 
 ### Fixed

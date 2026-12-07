@@ -37,5 +37,6 @@
   "config.performance.suggestCommitGraph": "When the history of a large repository loads slowly because it has no commit-graph file, offer to build one (`git commit-graph write --reachable`). Gitline never builds it without asking.",
   "config.graph.messageAlignment": "Where each commit's message starts.",
   "config.graph.messageAlignment.lane": "Right after the lanes of its own row, close to its node.",
-  "config.graph.messageAlignment.column": "In one column, after the widest point of the graph."
+  "config.graph.messageAlignment.column": "In one column, after the widest point of the graph.",
+  "config.remotes.gitlabHosts": "Hosts of self-hosted GitLab servers, for **Open in Browser** (e.g. `gitlab.example.com`). github.com, gitlab.com and dev.azure.com are recognized without this. For an https remote with a port, write `host:port`."
 }
