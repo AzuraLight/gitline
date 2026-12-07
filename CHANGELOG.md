@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.2
+
+### Fixed
+
+- **A right-click menu closes when you press anywhere outside it.** Clicking the repository button
+  or right-clicking an empty spot left the menu open.
+
 ## 1.12.1
 
 ### Fixed
