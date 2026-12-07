@@ -36,6 +36,14 @@ export const WORK_WRITE_MESSAGES = [
   "workStash", "workDiscardAll", "workClean", "workDiscardFile",
 ] as const;
 
+/** Every message this file handles: the panel routes exactly these here, and the switch below must cover them. */
+export const WORK_MESSAGES = ["requestWorkFiles", "requestAmendMessage", "openWorkDiff", ...WORK_WRITE_MESSAGES] as const;
+type WorkMessageType = (typeof WORK_MESSAGES)[number];
+
+export function isWorkMessageType(t: unknown): t is WorkMessageType {
+  return (WORK_MESSAGES as readonly unknown[]).includes(t);
+}
+
 export type WorkMessage = {
   type?: string;
   paths?: unknown;
@@ -87,7 +95,9 @@ export async function handleWorkMessage(root: string, msg: WorkMessage, post: Po
 
 async function handleWorkMessageNow(root: string, msg: WorkMessage, post: Post, confirm: Confirm): Promise<boolean> {
   const fail = (e: unknown) => post({ type: "workError", message: friendly(errorMessage(e)) });
-  switch (msg.type) {
+  const type = msg.type;
+  if (!isWorkMessageType(type)) return false;
+  switch (type) {
     case "requestWorkFiles":
       await sendWorkFiles(root, post);
       return true;
@@ -147,8 +157,10 @@ async function handleWorkMessageNow(root: string, msg: WorkMessage, post: Post, 
     case "openWorkDiff":
       await openWorkDiff(root, msg);
       return true;
-    default:
-      return false;
+    default: {
+      const unhandled: never = type; // a WORK_MESSAGES entry without a case
+      return unhandled;
+    }
   }
 }
 

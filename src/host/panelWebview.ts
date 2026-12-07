@@ -9,7 +9,7 @@ import { normalizeRevs } from "../core/viewSelection";
 import { buildCommitGraphShellHtml } from "./commitGraphView";
 import { getCommitGraphWebviewUi, getWebviewHtmlLang } from "./nls";
 import { invalidateRepoScan, sameRepo } from "./repoPick";
-import { handleWorkMessage, WORK_WRITE_MESSAGES, type WorkMessage } from "./workTreePanel";
+import { handleWorkMessage, isWorkMessageType, WORK_WRITE_MESSAGES, type WorkMessage } from "./workTreePanel";
 import {
   copyToClipboard,
   dispatchBranchAction,
@@ -158,7 +158,7 @@ export function registerGitlinePanelWebview(context: vscode.ExtensionContext): v
             void dispatchSyncOp(webview, msg.op);
             return;
           }
-          if (typeof msg?.type === "string" && (msg.type.startsWith("work") || msg.type === "requestWorkFiles" || msg.type === "requestAmendMessage" || msg.type === "openWorkDiff")) {
+          if (isWorkMessageType(msg?.type)) {
             const root = await getActiveRepoRoot();
             if (root) await handleWorkMessage(root, msg as WorkMessage, (m) => void post(webview, m), confirm);
             return;
