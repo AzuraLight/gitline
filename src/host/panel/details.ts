@@ -17,7 +17,7 @@ export async function openCommitPreview(sha: string): Promise<void> {
   await vscode.window.showTextDocument(doc, { preview: true, preserveFocus: true });
 }
 
-export async function sendStashFiles(webview: vscode.Webview, ref: string): Promise<void> {
+export async function sendStashFiles(webview: Pick<vscode.Webview, "postMessage">, ref: string): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
   try {
@@ -59,7 +59,7 @@ export async function openConflictFile(rel: string): Promise<void> {
   }
 }
 
-export async function sendCompareFiles(webview: vscode.Webview, a: string, b: string): Promise<void> {
+export async function sendCompareFiles(webview: Pick<vscode.Webview, "postMessage">, a: string, b: string): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
   try {
@@ -114,7 +114,7 @@ export async function openCompareFileDiff(
   });
 }
 
-export async function sendCommitFiles(webview: vscode.Webview, hash: string): Promise<void> {
+export async function sendCommitFiles(webview: Pick<vscode.Webview, "postMessage">, hash: string): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) {
     return;

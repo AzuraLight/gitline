@@ -101,7 +101,7 @@ export async function maybeSuggestCommitGraph(webview: Pick<vscode.Webview, "pos
 }
 
 export async function sendGraphPayload(
-  webview: vscode.Webview,
+  webview: Pick<vscode.Webview, "postMessage">,
   limit: number,
   revs: string[],
   pathFilter?: string,

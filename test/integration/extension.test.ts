@@ -541,6 +541,78 @@ describe("Gitline in VS Code", function () {
       }
     }
   });
+
+  // The webview → host router itself (the tests above call the handlers directly). Only messages
+  // that answer with a message, plus one write in a throwaway repository: the others open a browser,
+  // write the system clipboard, wait on an input box / confirmation / folder dialog, go to the
+  // network, open editors, or clear the recent list other tests read.
+  it("routes webview messages to what answers them", async () => {
+    const api = vscode.extensions.getExtension<GitlineExports>(EXTENSION_ID)!.exports;
+    const repo = new TempRepo();
+    try {
+      repo.write("a.txt", "1\n");
+      const first = repo.commitAll("first");
+      repo.write("a.txt", "2\n");
+      const second = repo.commitAll("second");
+      repo.write("a.txt", "stashed\n");
+      repo.git("stash", "push", "-q", "-m", "s");
+      const stash = repo.git("rev-parse", "stash@{0}").trim();
+      repo.write("a.txt", "3\n");
+      await api.addRecentRepo(repo.root);
+      await api.selectRepo(repo.root);
+      assert.ok(sameDir(await api.activeRepoRoot(), repo.root), "the throwaway repository is the active one");
+
+      const reply = async (msg: Record<string, unknown>, type: string) => {
+        const posted = await api.panelMessage(msg);
+        const got = await waitFor(() => posted.find((m) => m.type === type), (m) => m !== undefined, 15_000);
+        assert.ok(got, `${String(msg.type)} → ${type}; posted: ${posted.map((m) => m.type).join(", ")}`);
+      };
+      await reply({ type: "requestGraph", limit: 50 }, "graphPayload"); // first: writes need the graph shown
+      await reply({ type: "requestCommitFiles", hash: second }, "commitFiles");
+      await reply({ type: "requestCompareFiles", a: first, b: second }, "compareFiles");
+      await reply({ type: "requestStashFiles", hash: stash }, "stashFiles");
+      await reply({ type: "requestRebaseCommits", base: first }, "rebaseCommits");
+      await reply({ type: "refreshRepos" }, "repoList");
+      await reply({ type: "requestWorkFiles" }, "workFiles");
+      await reply({ type: "requestAmendMessage" }, "amendMessage");
+      await reply({ type: "workStage", paths: ["a.txt"] }, "workFiles");
+      assert.strictEqual(repo.git("diff", "--cached", "--name-only").trim(), "a.txt", "workStage staged the file");
+
+      // Another repository became the active one while the graph still shows the first: writes are refused.
+      const other = new TempRepo();
+      try {
+        other.write("b.txt", "1\n");
+        other.commitAll("other");
+        other.write("b.txt", "2\n");
+        await api.addRecentRepo(other.root);
+        await api.selectRepo(other.root);
+        assert.ok(sameDir(await api.activeRepoRoot(), other.root), "the second repository is the active one");
+        const posted = await api.panelMessage({ type: "workStage", paths: ["b.txt"] });
+        await waitFor(() => posted.length, (n) => n > 0, 15_000);
+        await new Promise((r) => setTimeout(r, 500));
+        assert.deepStrictEqual(posted.map((m) => m.type), ["reloadNow"], "refused: only a reload");
+        assert.strictEqual(other.git("diff", "--cached", "--name-only").trim(), "", "nothing staged in the second repository");
+      } finally {
+        try {
+          other.dispose();
+        } catch {
+          // Same as below.
+        }
+      }
+
+      for (const msg of [{ type: "nope" }, { type: "requestCommitFiles" }]) {
+        const posted = await api.panelMessage(msg);
+        await new Promise((r) => setTimeout(r, 500));
+        assert.deepStrictEqual(posted, [], `${JSON.stringify(msg)} gets no answer`);
+      }
+    } finally {
+      try {
+        repo.dispose();
+      } catch {
+        // VS Code's file watchers can keep the folder locked on Windows; it is in the OS temp dir anyway.
+      }
+    }
+  });
 });
 
 /** Polls until `done(read())` holds (decorations update on debounced timers), then returns the value. */

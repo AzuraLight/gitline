@@ -26,7 +26,7 @@ export function isRebaseAction(s: unknown): s is RebaseAction {
   return s === "pick" || s === "reword" || s === "drop" || s === "squash" || s === "fixup";
 }
 
-export async function sendRebaseCommits(webview: vscode.Webview, base: string): Promise<void> {
+export async function sendRebaseCommits(webview: Pick<vscode.Webview, "postMessage">, base: string): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
   try {
@@ -47,7 +47,7 @@ export async function sendRebaseCommits(webview: vscode.Webview, base: string): 
 }
 
 export async function applyRebase(
-  webview: vscode.Webview,
+  webview: Pick<vscode.Webview, "postMessage">,
   base: string,
   items: RebaseTodoItem[],
 ): Promise<void> {
@@ -100,7 +100,7 @@ export async function applyRebase(
 let pausedStepRunning = false;
 
 /** Continue / Skip / Abort from the banner, on the operation the banner showed. */
-export async function pausedStepAndReload(webview: vscode.Webview, kind: PausedKind, step: PausedStep): Promise<void> {
+export async function pausedStepAndReload(webview: Pick<vscode.Webview, "postMessage">, kind: PausedKind, step: PausedStep): Promise<void> {
   if (pausedStepRunning) return;
   pausedStepRunning = true;
   try {
@@ -110,7 +110,7 @@ export async function pausedStepAndReload(webview: vscode.Webview, kind: PausedK
   }
 }
 
-async function pausedStepOnce(webview: vscode.Webview, kind: PausedKind, step: PausedStep): Promise<void> {
+async function pausedStepOnce(webview: Pick<vscode.Webview, "postMessage">, kind: PausedKind, step: PausedStep): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
   const op = OP_NAMES[kind]();

@@ -75,13 +75,13 @@ export async function repoItems(force = false): Promise<RepoItem[]> {
   return [...workspace.map((p) => item(p, "workspace")), ...recent.map((p) => item(p, "recent"))];
 }
 
-export async function sendRepoList(webview: vscode.Webview, force: boolean): Promise<void> {
+export async function sendRepoList(webview: Pick<vscode.Webview, "postMessage">, force: boolean): Promise<void> {
   const items = await repoItems(force);
   const selected = await getActiveRepoRoot();
   void post(webview, { type: "repoList", items, selectedRepo: selected ?? "" });
 }
 
-export async function selectRepoAndReload(webview: vscode.Webview, root: string): Promise<void> {
+export async function selectRepoAndReload(webview: Pick<vscode.Webview, "postMessage">, root: string): Promise<void> {
   await setSelectedRepo(root);
   post(webview, { type: "reloadNow" });
 }

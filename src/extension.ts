@@ -4,7 +4,7 @@ import { InlineBlame, type CommitTarget } from "./host/inlineBlame";
 import { commitShowUri, registerCommitShowProvider } from "./host/commitShowProvider";
 import { repoRelativePath, resolveRepoRootForFile } from "./core/gitExec";
 import { listRepoRoots } from "./host/repoPick";
-import { registerGitlinePanelWebview } from "./host/panelWebview";
+import { registerGitlinePanelWebview, routeWebviewMessage } from "./host/panelWebview";
 import { runSyncWithProgress, type SyncOp } from "./host/panel/actions";
 import { hasShownGraph, maybeSuggestCommitGraph } from "./host/panel/graph";
 import { getActiveRepoRoot, rememberRecent, setSelectedRepo } from "./host/panel/repos";
@@ -39,6 +39,11 @@ export type GitlineExports = {
   workMessage(root: string, msg: Record<string, unknown>, yes: boolean): Promise<Array<Record<string, unknown>>>;
   /** What a first graph load of `loadMs` in `root` does about the commit-graph file. Returns what was posted back. */
   suggestCommitGraph(root: string, loadMs: number): Promise<Array<Record<string, unknown>>>;
+  /**
+   * What the panel does with one webview message. Returns what it posts back — most replies arrive
+   * after this resolves, so the array keeps filling.
+   */
+  panelMessage(msg: Record<string, unknown>): Promise<Array<Record<string, unknown>>>;
 };
 
 export function activate(context: vscode.ExtensionContext): GitlineExports {
@@ -121,11 +126,22 @@ export function activate(context: vscode.ExtensionContext): GitlineExports {
       return posted;
     },
     suggestCommitGraph: async (root: string, loadMs: number) => {
-      const posted: Array<Record<string, unknown>> = [];
-      await maybeSuggestCommitGraph({ postMessage: async (m: unknown) => { posted.push(m as Record<string, unknown>); return true; } }, root, loadMs);
+      const { webview, posted } = collectingWebview();
+      await maybeSuggestCommitGraph(webview, root, loadMs);
+      return posted;
+    },
+    panelMessage: async (msg: Record<string, unknown>) => {
+      const { webview, posted } = collectingWebview();
+      await routeWebviewMessage(webview, msg);
       return posted;
     },
   };
+}
+
+/** Stands in for the panel's webview in the test exports: keeps what is posted to it. */
+function collectingWebview(): { webview: Pick<vscode.Webview, "postMessage">; posted: Array<Record<string, unknown>> } {
+  const posted: Array<Record<string, unknown>> = [];
+  return { webview: { postMessage: async (m: unknown) => { posted.push(m as Record<string, unknown>); return true; } }, posted };
 }
 
 function isCommitTarget(v: unknown): v is CommitTarget {

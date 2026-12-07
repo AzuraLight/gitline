@@ -13,7 +13,7 @@ export async function confirm(message: string, destructive = false): Promise<boo
 }
 
 export async function reportAndReload(
-  webview: vscode.Webview,
+  webview: Pick<vscode.Webview, "postMessage">,
   task: () => Promise<void>,
 ): Promise<void> {
   const root = await getActiveRepoRoot();

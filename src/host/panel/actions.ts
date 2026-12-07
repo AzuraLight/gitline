@@ -23,7 +23,7 @@ import { confirm, reportAndReload } from "./common";
 import { getActiveRepoRoot } from "./repos";
 
 export async function dispatchCommitAction(
-  webview: vscode.Webview,
+  webview: Pick<vscode.Webview, "postMessage">,
   action: CommitActionId,
   hash: string,
 ): Promise<void> {
@@ -49,7 +49,7 @@ export async function dispatchCommitAction(
 }
 
 export async function dispatchBranchAction(
-  webview: vscode.Webview,
+  webview: Pick<vscode.Webview, "postMessage">,
   action: BranchActionId,
   branch: string,
 ): Promise<void> {
@@ -91,7 +91,7 @@ export async function dispatchBranchAction(
 }
 
 export async function dispatchStashAction(
-  webview: vscode.Webview,
+  webview: Pick<vscode.Webview, "postMessage">,
   action: StashActionId,
   ref: string,
 ): Promise<void> {
@@ -126,13 +126,13 @@ export async function runSyncWithProgress(root: string, op: SyncOp): Promise<voi
   );
 }
 
-export async function dispatchSyncOp(webview: vscode.Webview, op: SyncOp): Promise<void> {
+export async function dispatchSyncOp(webview: Pick<vscode.Webview, "postMessage">, op: SyncOp): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
   await reportAndReload(webview, () => runSyncWithProgress(root, op));
 }
 
-export async function promptCreateBranch(webview: vscode.Webview, refspec: string): Promise<void> {
+export async function promptCreateBranch(webview: Pick<vscode.Webview, "postMessage">, refspec: string): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
   const name = await vscode.window.showInputBox({
@@ -143,7 +143,7 @@ export async function promptCreateBranch(webview: vscode.Webview, refspec: strin
   await reportAndReload(webview, () => createBranchFrom(root, name, refspec));
 }
 
-export async function promptCreateTag(webview: vscode.Webview, refspec: string): Promise<void> {
+export async function promptCreateTag(webview: Pick<vscode.Webview, "postMessage">, refspec: string): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
   const name = await vscode.window.showInputBox({
@@ -160,7 +160,7 @@ export async function promptCreateTag(webview: vscode.Webview, refspec: string):
   await reportAndReload(webview, () => createTagAt(root, name, refspec, message));
 }
 
-export async function promptRenameBranch(webview: vscode.Webview, branch: string): Promise<void> {
+export async function promptRenameBranch(webview: Pick<vscode.Webview, "postMessage">, branch: string): Promise<void> {
   const root = await getActiveRepoRoot();
   if (!root) return;
   const next = await vscode.window.showInputBox({
