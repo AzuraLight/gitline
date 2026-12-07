@@ -7,6 +7,7 @@
 - **Right-click menus fit in a low panel** ([#7](https://github.com/AzuraLight/gitline/issues/7)).
   A menu taller than the panel ran off the bottom, so its last items could not be seen or clicked.
   A menu is now never taller than the panel, and scrolls when its items do not fit.
+  Reported by @chenjiangui.
 
 ## 1.12.0
 
