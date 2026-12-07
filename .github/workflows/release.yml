@@ -3,16 +3,24 @@
 #   1. the full test matrix (Linux / macOS / Windows) — nothing ships if it fails
 #   2. checks the tag matches package.json "version"
 #   3. packages the VSIX and creates the GitHub release, notes taken from CHANGELOG.md
-#   4. publishes to the VS Code Marketplace and Open VSX — only when the repository
-#      has the matching secret (VSCE_PAT / OVSX_PAT); without it the step is skipped
+#   4. publishes to the VS Code Marketplace (Trusted Publishing: the Marketplace policy
+#      names this file, release.yml) and to Open VSX (only when the OVSX_PAT secret is set)
 #
 # A tag with a hyphen (v1.4.0-rc.1) becomes a GitHub pre-release and is never published
 # to the marketplaces.
+#
+# Run by hand (Actions → release → Run workflow) with an existing tag to publish that
+# release's VSIX to the VS Code Marketplace only: no tests, no packaging, no Open VSX.
 name: release
 
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag whose VSIX goes to the VS Code Marketplace (e.g. v1.12.1)"
+        required: true
 
 permissions:
   contents: write
@@ -23,6 +31,7 @@ concurrency:
 
 jobs:
   test:
+    if: github.event_name == 'push'
     uses: ./.github/workflows/test.yml
 
   package:
@@ -95,6 +104,9 @@ jobs:
     needs: package
     if: needs.package.outputs.prerelease == 'false'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -102,14 +114,11 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       # The same file that is attached to the GitHub release goes to both marketplaces.
       - name: VS Code Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        if: env.VSCE_PAT != ''
-        run: npx --yes @vscode/vsce@3.2.1 publish --packagePath "${{ needs.package.outputs.vsix }}"
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "${{ needs.package.outputs.vsix }}"
 
       - name: Open VSX
         env:
@@ -117,9 +126,29 @@ jobs:
         if: env.OVSX_PAT != ''
         run: npx --yes ovsx@0.10.1 publish "${{ needs.package.outputs.vsix }}"
 
-      - name: marketplace secrets missing
+      - name: Open VSX secret missing
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        if: env.VSCE_PAT == '' || env.OVSX_PAT == ''
-        run: echo "::notice::VSCE_PAT and/or OVSX_PAT not set — marketplace publishing skipped. The VSIX is on the GitHub release."
+        if: env.OVSX_PAT == ''
+        run: echo "::notice::OVSX_PAT not set — Open VSX publishing skipped. The VSIX is on the GitHub release."
+
+  # Run by hand: an existing release's VSIX to the VS Code Marketplace.
+  marketplace:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: VSIX from the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'gitline-*.vsix'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: VS Code Marketplace
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath gitline-*.vsix
