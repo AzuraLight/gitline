@@ -57,3 +57,55 @@ jobs:
       - name: integration tests with repositories below the workspace folder (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a npm run test:integration:multi-repo
+
+  # Browser checks of the webview against the demo page (tools/demo: the real shell and scripts with
+  # a mock host). The page is the same on every OS, so one runner is enough.
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: build the demo page
+        run: |
+          npm run compile
+          node tools/demo/build.js list
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Playwright with Chromium
+        run: |
+          pip install playwright==1.65.3
+          python -m playwright install --with-deps chromium
+
+      # serve.py, not `python -m http.server`: see the note at the top of serve.py.
+      - name: serve the demo page
+        run: |
+          python3 tools/demo/serve.py 8765 &
+          curl --silent --fail --retry 20 --retry-connrefused --retry-delay 1 --output /dev/null http://127.0.0.1:8765/out-demo/index.html
+
+      # Listed by name. Not here: demoFit1110review / demoFit1110second, which read a payload file
+      # that is not in the repository.
+      - name: browser checks
+        run: |
+          failed=""
+          for check in \
+            demoAlign1100edge demoCtxMenu demoDisplay demoDisplayEdge demoGraphWindow demoPaused \
+            demoPicker demoReword demoStale1100bug demoStaleError1100final demoWork demoWorkEdge
+          do
+            echo "::group::$check"
+            python test/helpers/$check.playwright.py http://127.0.0.1:8765/out-demo/index.html || failed="$failed $check"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::browser checks failed:$failed"
+            exit 1
+          fi
