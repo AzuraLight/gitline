@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
-import { errorMessage } from "./errors";
-import { readBlobAt, readCommitShow, readCompareShow } from "./gitExec";
+import { errorMessage } from "../core/errors";
+import { readBlobAt, readCommitShow, readCompareShow } from "../core/gitExec";
 
 export function commitShowUri(repoRoot: string, sha: string): vscode.Uri {
   const short = sha.slice(0, 7);

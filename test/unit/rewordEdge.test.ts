@@ -1,8 +1,8 @@
 import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
-import { readPausedKind } from "../../src/pausedOp";
-import { buildRebaseTodo, readRebaseCommits, REWORD_TOO_LONG, runInteractiveRebase, type RebaseTodoItem } from "../../src/rebaseRun";
+import { readPausedKind } from "../../src/core/pausedOp";
+import { buildRebaseTodo, readRebaseCommits, REWORD_TOO_LONG, runInteractiveRebase, type RebaseTodoItem } from "../../src/core/rebaseRun";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** Reword edge cases (issue #4) and the review findings around it, against real repositories. */

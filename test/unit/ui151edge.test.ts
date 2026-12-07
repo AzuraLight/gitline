@@ -1,8 +1,8 @@
 // Edge cases for the 1.5.1 pure webview modules and the --decorate=full parsing, end to end.
 import * as assert from "assert";
 import * as path from "path";
-import { parseDecorate, readRecentCommits } from "../../src/gitExec";
-import { ALL_REFS } from "../../src/viewSelection";
+import { parseDecorate, readRecentCommits } from "../../src/core/gitExec";
+import { ALL_REFS } from "../../src/core/viewSelection";
 import { TempRepo } from "../helpers/tempRepo";
 
 /* eslint-disable @typescript-eslint/no-require-imports */

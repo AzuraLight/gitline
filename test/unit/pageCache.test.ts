@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { pageCacheLimit, pageCacheStats, readRecentCommits, resetPageCache } from "../../src/gitExec";
+import { pageCacheLimit, pageCacheStats, readRecentCommits, resetPageCache } from "../../src/core/gitExec";
 import { TempRepo } from "../helpers/tempRepo";
 
 /**

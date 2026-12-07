@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { readPausedKind, runPausedGitStep } from "../../src/pausedOp";
-import { buildRebaseTodo, readRebaseCommits, runInteractiveRebase, type RebaseTodoItem } from "../../src/rebaseRun";
+import { readPausedKind, runPausedGitStep } from "../../src/core/pausedOp";
+import { buildRebaseTodo, readRebaseCommits, runInteractiveRebase, type RebaseTodoItem } from "../../src/core/rebaseRun";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** Issue #4: reword in the interactive rebase editor, against real repositories. */

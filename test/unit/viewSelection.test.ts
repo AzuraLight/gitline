@@ -5,7 +5,7 @@ import {
   defaultViewForRevs,
   normalizeRevs,
   revsForDefaultView,
-} from "../../src/viewSelection";
+} from "../../src/core/viewSelection";
 
 describe("view selection", () => {
   it("normalizes untrusted message input, and reads the pre-1.5 single rev", () => {

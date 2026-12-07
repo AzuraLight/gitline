@@ -22,8 +22,8 @@ Module._load = function (request, ...rest) {
   return request === "vscode" ? vscodeStub : load.call(this, request, ...rest);
 };
 
-const { buildCommitGraphShellHtml } = require(path.join(root, "out/commitGraphView.js"));
-const { getCommitGraphWebviewUi } = require(path.join(root, "out/nls.js"));
+const { buildCommitGraphShellHtml } = require(path.join(root, "out/host/commitGraphView.js"));
+const { getCommitGraphWebviewUi } = require(path.join(root, "out/host/nls.js"));
 
 const webview = {
   cspSource: "",

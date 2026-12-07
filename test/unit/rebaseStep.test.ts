@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { isRebaseInProgress } from "../../src/rebaseRun";
-import { runPausedGitStep, runPausedStep, type PausedStepMessage, type PausedStepTexts } from "../../src/pausedOp";
+import { isRebaseInProgress } from "../../src/core/rebaseRun";
+import { runPausedGitStep, runPausedStep, type PausedStepMessage, type PausedStepTexts } from "../../src/core/pausedOp";
 import { TempRepo } from "../helpers/tempRepo";
 
 /**

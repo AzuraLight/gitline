@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
-import { readBlamePorcelain, repoRelativePath, resolveRepoRootForFile } from "../gitExec";
-import { type BlameLine, UNCOMMITTED_SHA, parseBlamePorcelain, relativeTime } from "./parse";
+import { readBlamePorcelain, repoRelativePath, resolveRepoRootForFile } from "../core/gitExec";
+import { type BlameLine, UNCOMMITTED_SHA, parseBlamePorcelain, relativeTime } from "../core/blameParse";
 
 const SETTING_SECTION = "gitline.inlineBlame";
 const MAX_SUBJECT = 60;

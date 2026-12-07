@@ -14,7 +14,7 @@ import {
   readRecentCommits,
   readStashFiles,
   repoRelativePath,
-} from "../../src/gitExec";
+} from "../../src/core/gitExec";
 import { TempRepo } from "../helpers/tempRepo";
 
 describe("parseChangedFiles (-z output)", () => {

@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { offHeadClock, readCurrentBranchName, readOffHeadHashes, readRecentCommits, resetOffHeadCache } from "../../src/gitExec";
+import { offHeadClock, readCurrentBranchName, readOffHeadHashes, readRecentCommits, resetOffHeadCache } from "../../src/core/gitExec";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** 1.8.1 follow-ups from the 1.4.0 notes, against real repositories. */

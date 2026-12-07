@@ -1,28 +1,22 @@
 import * as vscode from "vscode";
-import { errorMessage } from "./errors";
-import { InlineBlame, type CommitTarget } from "./blame/inlineBlame";
-import { commitShowUri, registerCommitShowProvider } from "./commitShowProvider";
-import { repoRelativePath, resolveRepoRootForFile } from "./gitExec";
-import { listRepoRoots } from "./repoPick";
+import { errorMessage } from "./core/errors";
+import { InlineBlame, type CommitTarget } from "./host/inlineBlame";
+import { commitShowUri, registerCommitShowProvider } from "./host/commitShowProvider";
+import { repoRelativePath, resolveRepoRootForFile } from "./core/gitExec";
+import { listRepoRoots } from "./host/repoPick";
+import { registerGitlinePanelWebview } from "./host/panelWebview";
+import { runSyncWithProgress, type SyncOp } from "./host/panel/actions";
+import { hasShownGraph, maybeSuggestCommitGraph } from "./host/panel/graph";
+import { getActiveRepoRoot, rememberRecent, setSelectedRepo } from "./host/panel/repos";
 import {
-  getActiveRepoRoot,
-  registerGitlinePanelWebview,
+  openRepositoryCommand,
   revealCommitInPanel,
   revealCommitPanelAndReload,
   revealCommitPanelWithPath,
-  runSyncWithProgress,
-  saveCurrentViewAsDefault,
-  openRepositoryCommand,
-  setSelectedRepo,
-  hasShownGraph,
-  rememberRecent,
-  type SyncOp,
-  readDisplayPrefs,
-  writeColumns,
-  maybeSuggestCommitGraph,
-} from "./panelWebview";
-import type { DisplayPrefs } from "./commitGraphView";
-import { handleWorkMessage } from "./workTreePanel";
+} from "./host/panel/reveal";
+import { readDisplayPrefs, saveCurrentViewAsDefault, writeColumns } from "./host/panel/settings";
+import type { DisplayPrefs } from "./host/commitGraphView";
+import { handleWorkMessage } from "./host/workTreePanel";
 
 /** What `activate` returns. Not a public API — the integration tests read it. */
 export type GitlineExports = {

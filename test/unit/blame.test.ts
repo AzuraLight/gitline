@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { UNCOMMITTED_SHA, parseBlamePorcelain, relativeTime } from "../../src/blame/parse";
-import { readBlamePorcelain } from "../../src/gitExec";
+import { UNCOMMITTED_SHA, parseBlamePorcelain, relativeTime } from "../../src/core/blameParse";
+import { readBlamePorcelain } from "../../src/core/gitExec";
 import { TempRepo } from "../helpers/tempRepo";
 
 describe("parseBlamePorcelain", () => {

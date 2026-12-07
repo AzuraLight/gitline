@@ -4,7 +4,7 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { readOffHeadHashes, readRecentCommits, resolveRefSelection } from "../../src/gitExec";
+import { readOffHeadHashes, readRecentCommits, resolveRefSelection } from "../../src/core/gitExec";
 import { TempRepo } from "../helpers/tempRepo";
 
 describe("resolveRefSelection: edge cases", function () {

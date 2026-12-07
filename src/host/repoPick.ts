@@ -2,8 +2,8 @@ import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { listRootsFromBuiltInGit, tryRootFromBuiltInGit } from "./gitExtensionRoots";
-import { getRepoRoot, resolveRepoRootForFile } from "./gitExec";
-import { DEFAULT_SCAN, scanRepositoriesDetailed, type ScanOptions } from "./repoScan";
+import { getRepoRoot, resolveRepoRootForFile } from "../core/gitExec";
+import { DEFAULT_SCAN, scanRepositoriesDetailed, type ScanOptions } from "../core/repoScan";
 
 function pickCwd(uri?: vscode.Uri): string | undefined {
   if (uri && uri.scheme === "file") {

@@ -17,7 +17,7 @@ describe("extension manifest (remote development)", () => {
 
   // A hard dependency on vscode.git blocked activation when the Git extension was not loaded in
   // Gitline's host ("depends on the Git extension, which is not loaded"). The Git API is optional:
-  // src/gitExtensionRoots.ts falls back to git itself.
+  // src/host/gitExtensionRoots.ts falls back to git itself.
   it("does not hard-depend on the built-in Git extension", () => {
     assert.ok(!(manifest.extensionDependencies ?? []).includes("vscode.git"));
   });

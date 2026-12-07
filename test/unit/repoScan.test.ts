@@ -8,7 +8,7 @@ import {
   pushRecent,
   repoLabel,
   scanRepositories,
-} from "../../src/repoScan";
+} from "../../src/core/repoScan";
 
 /** A folder tree for one test; `.git` marks a repository (a directory, or a file for worktrees). */
 function tree(spec: Record<string, "repo" | "worktree" | "dir">): string {

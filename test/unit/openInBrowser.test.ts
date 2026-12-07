@@ -1,8 +1,8 @@
 // Issue #6: open a commit / branch on its hosting service. Each case is a row of the behaviour
 // table; the git cases build remote-tracking refs and upstream config locally (no network).
 import * as assert from "assert";
-import { readUpstream, remotesContaining, splitRemoteBranch } from "../../src/gitPanelActions";
-import { branchWebUrl, commitWebUrl, remoteWebBase } from "../../src/remoteWebUrl";
+import { readUpstream, remotesContaining, splitRemoteBranch } from "../../src/core/gitPanelActions";
+import { branchWebUrl, commitWebUrl, remoteWebBase } from "../../src/core/remoteWebUrl";
 import { TempRepo } from "../helpers/tempRepo";
 
 const SHA = "0123456789abcdef0123456789abcdef01234567";

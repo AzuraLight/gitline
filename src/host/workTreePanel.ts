@@ -1,7 +1,8 @@
 import * as path from "path";
 import * as vscode from "vscode";
 import { commitFileUri } from "./commitShowProvider";
-import { errorMessage } from "./errors";
+import type { HostMessage } from "./protocol";
+import { errorMessage } from "../core/errors";
 import {
   canStashStagedOnly,
   cleanUntracked,
@@ -21,7 +22,7 @@ import {
   unstagePaths,
   untrackedToClean,
   type WorkGroup,
-} from "./workTree";
+} from "../core/workTree";
 
 /**
  * The panel side of the "Working changes" view (1.9.0): turns webview messages into the git
@@ -44,7 +45,7 @@ export type WorkMessage = {
   amend?: unknown;
 };
 
-type Post = (m: unknown) => void;
+type Post = (m: HostMessage) => void;
 type Confirm = (message: string, destructive?: boolean) => Promise<boolean>;
 
 const GROUPS: WorkGroup[] = ["staged", "unstaged", "untracked", "conflicted"];

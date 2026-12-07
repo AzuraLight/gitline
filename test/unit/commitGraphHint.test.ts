@@ -1,7 +1,7 @@
 import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
-import { hasCommitGraph, resetHintSession, shouldSuggest, SLOW_LOAD_MS, writeCommitGraph, type HintStore } from "../../src/commitGraphHint";
+import { hasCommitGraph, resetHintSession, shouldSuggest, SLOW_LOAD_MS, writeCommitGraph, type HintStore } from "../../src/core/commitGraphHint";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** 1.10.0: asking to build git's commit-graph file when a first load is slow without one. */

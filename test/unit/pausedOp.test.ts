@@ -1,5 +1,5 @@
 import * as assert from "assert";
-import { createTagAt } from "../../src/gitPanelActions";
+import { createTagAt } from "../../src/core/gitPanelActions";
 import {
   canSkip,
   readPausedKind,
@@ -8,7 +8,7 @@ import {
   type PausedKind,
   type PausedStepMessage,
   type PausedStepTexts,
-} from "../../src/pausedOp";
+} from "../../src/core/pausedOp";
 import { TempRepo } from "../helpers/tempRepo";
 
 /**

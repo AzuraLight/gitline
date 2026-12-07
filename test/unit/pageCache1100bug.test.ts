@@ -1,7 +1,7 @@
 import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
-import { pageCacheStats, readRecentCommits, resetPageCache } from "../../src/gitExec";
+import { pageCacheStats, readRecentCommits, resetPageCache } from "../../src/core/gitExec";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** 1.10.0 bug hunt: inputs to `git log` that change without any ref moving. */

@@ -1,6 +1,6 @@
 import * as assert from "assert";
-import { assertCommitHash, assertRefName, assertStashRef, isValidRefName } from "../../src/gitPanelActions";
-import { readRebaseCommits, resolveRebaseBase } from "../../src/rebaseRun";
+import { assertCommitHash, assertRefName, assertStashRef, isValidRefName } from "../../src/core/gitPanelActions";
+import { readRebaseCommits, resolveRebaseBase } from "../../src/core/rebaseRun";
 import { TempRepo } from "../helpers/tempRepo";
 
 describe("input guards", () => {

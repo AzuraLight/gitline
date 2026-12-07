@@ -3,7 +3,7 @@ import { execFileSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { ALL_REFS, readBranchTreePayload, readCurrentBranchName, readOffHeadHashes, readRecentCommits } from "../../src/gitExec";
+import { ALL_REFS, readBranchTreePayload, readCurrentBranchName, readOffHeadHashes, readRecentCommits } from "../../src/core/gitExec";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** Edge cases for the 1.8.1 changes, each checked against a fresh git computation. */

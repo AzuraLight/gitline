@@ -1,7 +1,7 @@
 import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
-import { createTagAt } from "../../src/gitPanelActions";
+import { createTagAt } from "../../src/core/gitPanelActions";
 import {
   readPausedKind,
   readPausedOp,
@@ -9,7 +9,7 @@ import {
   type PausedKind,
   type PausedStepMessage,
   type PausedStepTexts,
-} from "../../src/pausedOp";
+} from "../../src/core/pausedOp";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** Edge cases for 1.8.0 paused-operation detection / steps and annotated tags, on real repos. */

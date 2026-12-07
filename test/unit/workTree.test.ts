@@ -20,7 +20,7 @@ import {
   stashPush,
   unstagePaths,
   untrackedToClean,
-} from "../../src/workTree";
+} from "../../src/core/workTree";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** 1.9.0 working-tree writes, against real repositories. */

@@ -1,9 +1,9 @@
 import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
-import { parseDecorate } from "../../src/gitExec";
-import { ALL_REFS } from "../../src/viewSelection";
-import { errorMessage } from "../../src/errors";
+import { parseDecorate } from "../../src/core/gitExec";
+import { ALL_REFS } from "../../src/core/viewSelection";
+import { errorMessage } from "../../src/core/errors";
 
 // Webview modules are plain browser JS that also export under Node.
 /* eslint-disable @typescript-eslint/no-require-imports */

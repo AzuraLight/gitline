@@ -1,8 +1,8 @@
 import * as assert from "assert";
 import * as fs from "fs";
 import * as path from "path";
-import { pageCacheStats, readRecentCommits, resetPageCache } from "../../src/gitExec";
-import { hasCommitGraph } from "../../src/commitGraphHint";
+import { pageCacheStats, readRecentCommits, resetPageCache } from "../../src/core/gitExec";
+import { hasCommitGraph } from "../../src/core/commitGraphHint";
 import { TempRepo } from "../helpers/tempRepo";
 
 /** Edge cases for the 1.10.0 read-ahead: a cut page must equal what git answers right now. */

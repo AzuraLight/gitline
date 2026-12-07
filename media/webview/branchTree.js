@@ -2,7 +2,7 @@
 (function (GV) {
   "use strict";
   var u = GV.util;
-  /** Must match ALL_REFS in src/viewSelection.ts. */
+  /** Must match ALL_REFS in src/core/viewSelection.ts. */
   GV.ALL_REFS = ":all";
   /** `refs/heads/x` → `x`, `refs/remotes/origin/x` → `origin/x`, `refs/tags/v1` → `v1`; others as is. */
   GV.shortRefName = function (full) {

@@ -3,7 +3,7 @@ import * as assert from "assert";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
-import { existingRecent, normalizeRecent, pushRecent, repoLabel, scanRepositories } from "../../src/repoScan";
+import { existingRecent, normalizeRecent, pushRecent, repoLabel, scanRepositories } from "../../src/core/repoScan";
 
 const mk = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "gitline-scanedge-")));
 const repo = (root: string, rel: string) => {
