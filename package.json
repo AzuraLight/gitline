@@ -2,7 +2,7 @@
   "name": "gitline",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "publisher": "AzuraLight",
   "author": {
     "name": "AzuraLight"

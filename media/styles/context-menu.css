@@ -4,6 +4,10 @@
   position: fixed;
   z-index: 1000;
   min-width: 220px;
+  /* Never taller than the panel (4 px margin above and below, as the menu script keeps): a long
+     menu in a low panel scrolls instead of running off the bottom. */
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
   padding: 4px;
   border-radius: var(--gv-r-md);
   background: var(--vscode-menu-background, var(--gv-surface-1));
