@@ -1,6 +1,6 @@
 {
-  "extension.displayName": "Gitline",
-  "extension.description": "Git visualization: commit graph in the panel.",
+  "extension.displayName": "Gitline — Git Graph",
+  "extension.description": "A light, free Git graph in the panel: branches, history, diffs and everyday Git actions. No account, no telemetry.",
   "command.openCommitGraph.title": "Gitline: Open Commit Panel",
   "command.openFileHistory.title": "Gitline: File History",
   "command.pull.title": "Gitline: Pull",

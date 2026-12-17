@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.3
+
+### Changed
+
+- **Listed as "Gitline — Git Graph"**, with a description that says what it does, so it can be found
+  by searching for a Git graph. Nothing in the extension itself changed.
+
 ## 1.12.2
 
 ### Fixed

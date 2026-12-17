@@ -1,6 +1,6 @@
 {
-  "extension.displayName": "Gitline",
-  "extension.description": "Git 시각화: 하단 패널의 커밋 그래프.",
+  "extension.displayName": "Gitline — Git Graph",
+  "extension.description": "하단 패널에서 보는 가볍고 무료인 Git 그래프: 브랜치, 커밋 기록, 변경 비교, 자주 쓰는 Git 작업. 계정도 원격 측정도 없습니다.",
   "command.openCommitGraph.title": "Gitline: 커밋 패널 열기",
   "command.openFileHistory.title": "Gitline: 파일 히스토리",
   "command.pull.title": "Gitline: 풀 (Pull)",
